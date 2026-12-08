@@ -10,3 +10,31 @@ Cleans, resamples and normalises the time-series data, extracts features and sto
 | **Status** | 🟡 In progress |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
+
+---
+
+## Synthetic Data Generator
+
+`synthetic_data_generator.py` generates engine sensor data for a full MALE UAV flight (warm-up, take-off, climb, 3 h cruise, descent, landing). It can also inject a fault that starts at a chosen point and gets worse gradually.
+
+Real fault data is rare, so this data is used to build and test modules M5 (anomaly detection) and M6 (fault diagnosis) until real engine data is available.
+
+**Fault cases:** `none`, `spark_plug`, `turbo_degradation`, `injector_clog`, `cooling_fault`, `oil_leak`, `bearing_wear`, `sensor_drift`
+
+```bash
+pip install -r requirements.txt
+cd m02_data_pipeline
+
+python synthetic_data_generator.py                                   # healthy flight
+python synthetic_data_generator.py --fault oil_leak --onset 0.4 --plot
+python synthetic_data_generator.py --all --plot --dt 5 --onset 0.4    # all cases
+```
+
+**Output:** one CSV per flight in `data/synthetic/` with columns
+`time_s, phase, throttle, altitude_m, oat_c, rpm, map_inhg, boost_bar, fuel_flow_lph, egt_c, cht_c, oil_temp_c, oil_press_bar, vib_rms_g, fault, fault_severity`
+
+Example: turbocharger degradation starting at 40 % of the flight. Boost pressure falls and EGT rises.
+
+![Turbo degradation](../data/synthetic/flight_turbo_degradation.png)
+
+> These are simplified, physics-inspired relationships, not a validated engine model. The validated model is the job of M3.
