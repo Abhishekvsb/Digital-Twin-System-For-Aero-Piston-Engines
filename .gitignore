@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Data (keep small samples only)
+data/raw/
+*.parquet
+*.h5
+
+# Models
+*.pt
+*.pth
+*.onnx
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
