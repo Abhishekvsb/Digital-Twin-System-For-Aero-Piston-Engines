@@ -6,7 +6,7 @@ Cleans, resamples and normalises the time-series data, extracts features and sto
 |---|---|
 | **Input** | Raw samples |
 | **Output** | Clean time series, feature vectors |
-| **Planned work** | Synthetic data generator (done), filtering, feature extraction, storage |
+| **Planned work** | Synthetic data generator (done), preprocessing (done), feature extraction, storage |
 | **Status** | 🟡 In progress |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
@@ -38,3 +38,22 @@ Example: turbocharger degradation starting at 40 % of the flight. Boost pressure
 ![Turbo degradation](../data/synthetic/flight_turbo_degradation.png)
 
 > These are simplified, physics-inspired relationships, not a validated engine model. The validated model is the job of M3.
+
+---
+
+## Preprocessing
+
+`preprocessing.py` prepares the flight data for the AI models:
+
+1. **Load** every `flight_*.csv` from `data/synthetic/`.
+2. **Remove spikes** with a rolling-median filter. Each spike is still counted in a `spike_count` column, because frequent spikes are a fault sign (for example, a spark plug misfire).
+3. **Smooth** sensor noise with an exponential moving average.
+4. **Scale** every sensor using statistics from **healthy data only**. A healthy engine then reads close to 0, and a faulty one stands out clearly.
+5. **Cut into windows**: 1-minute windows (12 samples × 5 s) with 50 % overlap, which the models will use as input.
+
+```bash
+python preprocessing.py                  # writes data/processed/
+python preprocessing.py --window 24 --step 12
+```
+
+Output: cleaned and scaled flights plus `scaler.json` in `data/processed/` (generated locally, not committed).
