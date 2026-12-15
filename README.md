@@ -8,6 +8,38 @@
 
 ---
 
+## Project Status
+
+**Last updated:** 15 Dec 2026 · **Current phase:** Phase 2 – Data Pipeline & first AI models
+
+| Module | Status | What exists now |
+|---|---|---|
+| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) |
+| M1 Data Acquisition | ⚪ Planned | — |
+| M2 Data Pipeline | 🟡 In progress | Synthetic data generator (7 faults), preprocessing, residual features |
+| M3 Physics Engine Model | ⚪ Planned | — |
+| M4 Digital Twin Core | ⚪ Planned | — |
+| M5 Health Monitoring | 🟡 In progress | Anomaly detector + Engine Health Index: 7/7 faults detected, 1.6 % false alarms (synthetic data) |
+| M6 Fault Diagnosis | ⚪ Planned | — |
+| M7 Prognostics / RUL | ⚪ Planned | — |
+| M8 Mission Reliability | ⚪ Planned | — |
+| M9 Telemetry | ⚪ Planned | — |
+| M10 GCS Dashboard | ⚪ Planned | — |
+
+Full details: [Phase 2 progress report](docs/progress_report_phase2.md)
+
+## Next Steps
+
+| When | Work |
+|---|---|
+| 15–18 Dec | M1 CAN data acquisition · M6 fault classifier · M5 phase-aware alarm limits · M9 telemetry packets and encryption · M3 physics engine model · unit tests + CI |
+| 19–21 Dec | M3 engine dynamics and thermal model · physics-based data generator (mixed faults) · data storage and replay |
+| 22–24 Dec | M4 Digital Twin core (Kalman filter, online health estimation) · re-test M5/M6 on harder data · detonation fault (F7) |
+| 25–28 Dec | M7 Remaining Useful Life prediction · M8 mission success probability and decision support · end-to-end integration |
+| 29–31 Dec | M10 live dashboard · 24-hour simulated mission test · final report and v1.0 |
+
+---
+
 ## 1. Overview
 
 Medium-Altitude Long-Endurance (MALE) UAVs commonly use aero piston engines (e.g., Rotax 914/915-class turbocharged engines) that run for 20+ hours per mission. A single engine failure in flight usually means loss of the mission and often of the aircraft.
@@ -151,20 +183,20 @@ The project is divided into **10 modules**.
 └── README.md
 ```
 
-> Only this README exists for now. Module folders will be added as development progresses.
+> Latest progress: see [docs/progress_report_phase2.md](docs/progress_report_phase2.md).
 
 ---
 
 ## 10. Roadmap
 
-| Phase | Work | Modules |
-|---|---|---|
-| Phase 1 | Requirements, literature survey, data collection plan | — |
-| Phase 2 | Data acquisition and pipeline setup | M1, M2, M9 |
-| Phase 3 | Physics-based engine model and Digital Twin core | M3, M4 |
-| Phase 4 | AI models for anomaly detection, fault diagnosis and RUL | M5, M6, M7 |
-| Phase 5 | Mission reliability and decision support | M8 |
-| Phase 6 | Dashboard, integration and SIL/HIL validation | M10, Testing |
+| Phase | Work | Modules | Status |
+|---|---|---|---|
+| Phase 1 | Requirements, literature survey, data collection plan | — | ✅ Done |
+| Phase 2 | Data acquisition and pipeline setup | M1, M2, M9 | 🟡 In progress |
+| Phase 3 | Physics-based engine model and Digital Twin core | M3, M4 | ⚪ Planned |
+| Phase 4 | AI models for anomaly detection, fault diagnosis and RUL | M5, M6, M7 | 🟡 Started (M5 baseline) |
+| Phase 5 | Mission reliability and decision support | M8 | ⚪ Planned |
+| Phase 6 | Dashboard, integration and SIL/HIL validation | M10, Testing | ⚪ Planned |
 
 ---
 
