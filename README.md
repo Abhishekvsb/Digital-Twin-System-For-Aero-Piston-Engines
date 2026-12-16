@@ -10,12 +10,12 @@
 
 ## Project Status
 
-**Last updated:** 15 Dec 2026 · **Current phase:** Phase 2 – Data Pipeline & first AI models
+**Last updated:** 16 Dec 2026 · **Current phase:** Phase 2 – Data acquisition, pipeline & first AI models
 
 | Module | Status | What exists now |
 |---|---|---|
 | Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) |
-| M1 Data Acquisition | ⚪ Planned | — |
+| M1 Data Acquisition | 🟡 In progress | CAN frame decoder, simulated engine CAN bus, on-board reader + ring buffer: 914/915 corrupted frames rejected, silent sensor flagged stale |
 | M2 Data Pipeline | 🟡 In progress | Synthetic data generator (7 faults), preprocessing, residual features |
 | M3 Physics Engine Model | ⚪ Planned | — |
 | M4 Digital Twin Core | ⚪ Planned | — |
