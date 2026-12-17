@@ -10,7 +10,7 @@
 
 ## Project Status
 
-**Last updated:** 16 Dec 2026 · **Current phase:** Phase 2 – Data acquisition, pipeline & first AI models
+**Last updated:** 17 Dec 2026 · **Current phase:** Phase 2 – Data acquisition, pipeline & first AI models
 
 | Module | Status | What exists now |
 |---|---|---|
@@ -19,7 +19,7 @@
 | M2 Data Pipeline | 🟡 In progress | Synthetic data generator (7 faults), preprocessing, residual features |
 | M3 Physics Engine Model | ⚪ Planned | — |
 | M4 Digital Twin Core | ⚪ Planned | — |
-| M5 Health Monitoring | 🟡 In progress | Anomaly detector + Engine Health Index: 7/7 faults detected, 1.6 % false alarms (synthetic data) |
+| M5 Health Monitoring | 🟡 In progress | Anomaly detector + Engine Health Index with alarm limits per flight phase: 7/7 faults detected, 0.1 % false alarms (synthetic data) |
 | M6 Fault Diagnosis | 🟡 In progress | Random Forest classifier: names 7 fault types, 99.8 % window accuracy on unseen synthetic flights |
 | M7 Prognostics / RUL | ⚪ Planned | — |
 | M8 Mission Reliability | ⚪ Planned | — |
