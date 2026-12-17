@@ -6,8 +6,8 @@ Secure, low-bandwidth link between the UAV and the Ground Control Station.
 |---|---|
 | **Input** | Health packets, commands |
 | **Output** | Encrypted, compressed link data |
-| **Planned work** | Binary health packets + compression (done), AES-256-GCM encryption, link simulator with dropouts and store-and-forward, MAVLink wrapping |
-| **Status** | 🟡 In progress – packet format done |
+| **Planned work** | Binary health packets + compression (done), AES-256-GCM encryption (done), link simulator with dropouts and store-and-forward (done), MAVLink wrapping, real radio tests |
+| **Status** | 🟡 In progress – packets, encryption and link simulator done |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
 
@@ -48,4 +48,30 @@ Full table: [results/results.md](results/results.md)
 ## Limitations
 
 - The simulated 10 Hz data is smoother than a real sensor, so the budget uses a version with independent sensor noise added to every sample. Real compression has to be measured on real data.
-- Encryption and the link simulator (dropouts, latency, store-and-forward) are the next step.
+
+---
+
+## Encrypted link with store-and-forward
+
+`secure_link.py` encrypts every packet and simulates the radio link to the ground.
+
+- **AES-256-GCM** (NFR-08). The nonce is a sender ID plus a message counter, so it is never reused. The packet header stays readable for routing but is authenticated too. The ground rejects changed packets, replayed packets and packets made with another key.
+- **Link simulator:** 20 kbps, 0.25 s latency with jitter, 1 % random loss and complete dropouts.
+- **Store-and-forward:** HEALTH packets are live, so during a dropout only the newest is kept. BATCH packets stay on board until the ground acknowledges them and are re-sent after a loss or when the link returns.
+
+```bash
+python secure_link.py           # 60-minute simulation, writes results/secure_link.md
+```
+
+**Result** (60 min, 1 % loss, dropouts of 60 s and 5 min):
+
+| | |
+|---|---|
+| Full 10 Hz data (BATCH packets) delivered | **359 of 359**, including everything recorded during both dropouts |
+| HEALTH latency while the link is up | median 0.34 s, max 0.60 s (target ≤ 2 s, NFR-01) |
+| Longest wait for data from a dropout | 301 s (it arrives right after the 5-minute dropout ends) |
+| Security checks (tampering, replay, header change, wrong key) | all 5 rejected as they should be |
+
+Full results: [results/secure_link.md](results/secure_link.md)
+
+**Still to do:** key loading and rotation on the aircraft, MAVLink wrapping, and latency on a real radio.

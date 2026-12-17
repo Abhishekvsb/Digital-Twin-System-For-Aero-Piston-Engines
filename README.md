@@ -23,7 +23,7 @@
 | M6 Fault Diagnosis | 🟡 In progress | Random Forest classifier: names 7 fault types, 99.8 % window accuracy on unseen synthetic flights |
 | M7 Prognostics / RUL | ⚪ Planned | — |
 | M8 Mission Reliability | ⚪ Planned | — |
-| M9 Telemetry | 🟡 In progress | Binary health packets + compression: 1.56 kbps of the 20 kbps budget |
+| M9 Telemetry | 🟡 In progress | Binary packets + compression (1.56 of 20 kbps), AES-256-GCM encryption, store-and-forward link simulator: no data lost through a 5-min dropout |
 | M10 GCS Dashboard | ⚪ Planned | — |
 
 Full details: [Phase 2 progress report](docs/progress_report_phase2.md)
