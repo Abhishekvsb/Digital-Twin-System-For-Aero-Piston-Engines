@@ -14,7 +14,7 @@
 
 | Module | Status | What exists now |
 |---|---|---|
-| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) |
+| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 37 unit tests run on every push |
 | M1 Data Acquisition | 🟡 In progress | CAN frame decoder, simulated engine CAN bus, on-board reader + ring buffer: 914/915 corrupted frames rejected, silent sensor flagged stale |
 | M2 Data Pipeline | 🟡 In progress | Synthetic data generator (7 faults), preprocessing, residual features |
 | M3 Physics Engine Model | 🟡 In progress | Steady-state mean-value engine model: published Rotax 914 power, torque and fuel flow matched within 2 % |
