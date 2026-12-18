@@ -10,14 +10,14 @@
 
 ## Project Status
 
-**Last updated:** 17 Dec 2026 · **Current phase:** Phase 2 – Data acquisition, pipeline & first AI models
+**Last updated:** 18 Dec 2026 · **Current phase:** Phase 3 – Physics engine model, Digital Twin core & AI models
 
 | Module | Status | What exists now |
 |---|---|---|
 | Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) |
 | M1 Data Acquisition | 🟡 In progress | CAN frame decoder, simulated engine CAN bus, on-board reader + ring buffer: 914/915 corrupted frames rejected, silent sensor flagged stale |
 | M2 Data Pipeline | 🟡 In progress | Synthetic data generator (7 faults), preprocessing, residual features |
-| M3 Physics Engine Model | ⚪ Planned | — |
+| M3 Physics Engine Model | 🟡 In progress | Steady-state mean-value engine model: published Rotax 914 power, torque and fuel flow matched within 2 % |
 | M4 Digital Twin Core | ⚪ Planned | — |
 | M5 Health Monitoring | 🟡 In progress | Anomaly detector + Engine Health Index with alarm limits per flight phase: 7/7 faults detected, 0.1 % false alarms (synthetic data) |
 | M6 Fault Diagnosis | 🟡 In progress | Random Forest classifier: names 7 fault types, 99.8 % window accuracy on unseen synthetic flights |
