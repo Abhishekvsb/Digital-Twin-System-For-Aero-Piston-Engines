@@ -6,8 +6,8 @@ Thermodynamic and mechanical model of the engine: combustion, turbocharger, cool
 |---|---|
 | **Input** | Throttle, altitude, outside air temperature |
 | **Output** | Expected engine states |
-| **Planned work** | Steady-state mean-value model (done), engine dynamics (done), thermal model (CHT, oil), altitude / compressor-map study |
-| **Status** | 🟡 In progress – steady-state model calibrated, engine dynamics added |
+| **Planned work** | Steady-state mean-value model (done), engine dynamics (done), thermal model (done), altitude / compressor-map study |
+| **Status** | 🟡 In progress – steady-state model, engine dynamics and thermal model done |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
 
@@ -77,4 +77,27 @@ python dynamics.py          # throttle-step simulations, writes results/dynamics
 
 **Found:** at 4000 m, full throttle with a fixed-pitch propeller overspeeds the engine to about 6400 rpm (limit 5800): thin air unloads the propeller while the turbo still gives full boost. The UAV needs a constant-speed propeller or an rpm limit at altitude.
 
-**Assumed, not measured:** manifold volume, shaft inertia, turbo time constants, throttle-to-pressure map and fixed-pitch propeller. Full list: [results/dynamics.md](results/dynamics.md). Temperatures over time (CHT, oil) come with the thermal model next.
+**Assumed, not measured:** manifold volume, shaft inertia, turbo time constants, throttle-to-pressure map and fixed-pitch propeller. Full list: [results/dynamics.md](results/dynamics.md).
+
+---
+
+## Thermal model (CHT, oil temperature, oil pressure)
+
+`thermal.py` adds the temperatures, which change over minutes and show cooling and lubrication faults (F4, F5):
+
+- **Two heat masses:** cylinder heads with coolant (CHT) and oil. Heat in from fuel energy and friction, heat out through the radiator and oil cooler, whose performance grows with airspeed.
+- **Thermostats** bypass the radiator and oil cooler when the engine is cold.
+- **Oil pressure** from the pump, rising with rpm and falling as hot oil gets thinner, capped by the relief valve.
+- **Health factors** for the radiator (F4) and oil pump (F5).
+
+```bash
+python thermal.py           # full-mission simulation, writes results/thermal.md
+```
+
+Healthy mission: CHT peaks at 116 °C at take-off (limit 135) and settles at 88 °C in cruise; oil settles at 95 °C and 3.9 bar.
+
+![Thermal mission](results/thermal_mission.png)
+
+**Finding:** in cold cruise at 5000 m the thermostat hides a radiator that has lost 40 % of its performance: CHT rises only 5 °C, so a fixed CHT limit would not catch F4. The Digital Twin needs to estimate how hard the cooling system is working, not just compare CHT with a limit.
+
+**Assumed, not measured:** heat capacities, heat shares, cooler sizes (calibrated to mid-range normal temperatures, not to Rotax data), thermostat settings and airspeeds. Full results: [results/thermal.md](results/thermal.md)

@@ -69,3 +69,15 @@ def test_dynamics_settle_to_steady_state_and_turbo_lag_slows_boost():
     t = lag["t"] - 2.0
     m = t >= 0
     assert settle_time(t[m], lag["map_inhg"][m]) > 3 * settle_time(t[m], nolag["map_inhg"][m])
+
+
+def test_thermal_model_calibration_and_fault_effects():
+    from dynamics import EngineDynamics
+    from thermal import ThermalParams, calibrate, oil_pressure
+    eng = EngineDynamics()
+    tp = calibrate(eng, ThermalParams())
+    assert tp.ua_cool0 > 0 and tp.ua_oil0 > 0
+    assert oil_pressure(5500, 100.0, tp) == pytest.approx(3.6)
+    assert oil_pressure(5500, 120.0, tp) < 3.6 < oil_pressure(5500, 80.0, tp)
+    tp.h_oil_pump = 0.5
+    assert oil_pressure(5500, 100.0, tp) == pytest.approx(1.8)

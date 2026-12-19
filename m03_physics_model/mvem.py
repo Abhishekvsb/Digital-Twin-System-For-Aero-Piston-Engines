@@ -107,5 +107,6 @@ def operating_point(rpm, map_target_inhg, alt_m=0.0, oat_c=None, p=EngineParams(
         "fuel_flow_kgh": m_fuel * 3600, "fuel_flow_lph": m_fuel * 3600 / 0.74,
         "lambda": lam, "power_kw": p_brake / 1000, "torque_nm": p_brake / omega,
         "bsfc_g_kwh": m_fuel * 3.6e9 / p_brake if p_brake > 0 else np.nan,
-        "egt_c": egt, "map_limited": map_pa < map_target_inhg * INHG - 1,
+        "egt_c": egt, "friction_kw": p_fric / 1000, "fuel_power_kw": m_fuel * LHV / 1000,
+        "map_limited": map_pa < map_target_inhg * INHG - 1,
     }
