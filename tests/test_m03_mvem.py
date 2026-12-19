@@ -57,3 +57,15 @@ def test_clogged_injector_runs_lean_and_hot(params):
     clogged = operating_point(5000, 32, p=replace(params, h_injector=0.85))
     assert clogged["fuel_flow_kgh"] < healthy["fuel_flow_kgh"]
     assert clogged["lambda"] > healthy["lambda"]
+
+
+def test_dynamics_settle_to_steady_state_and_turbo_lag_slows_boost():
+    from dynamics import EngineDynamics, settle_time, step
+    eng = EngineDynamics()
+    thr = step(0.0, 1.0, seconds=15)
+    lag, nolag = eng.simulate(thr), eng.simulate(thr, turbo_lag=False)
+    assert lag["map_inhg"][-1] == pytest.approx(39.9, abs=0.05)
+    assert lag["rpm"][-1] == pytest.approx(eng.steady_rpm(39.9), abs=5)
+    t = lag["t"] - 2.0
+    m = t >= 0
+    assert settle_time(t[m], lag["map_inhg"][m]) > 3 * settle_time(t[m], nolag["map_inhg"][m])

@@ -6,8 +6,8 @@ Thermodynamic and mechanical model of the engine: combustion, turbocharger, cool
 |---|---|
 | **Input** | Throttle, altitude, outside air temperature |
 | **Output** | Expected engine states |
-| **Planned work** | Steady-state mean-value model (done), engine dynamics (turbo lag, manifold filling), thermal model (CHT, oil), altitude / compressor-map study |
-| **Status** | 🟡 In progress – steady-state model calibrated |
+| **Planned work** | Steady-state mean-value model (done), engine dynamics (done), thermal model (CHT, oil), altitude / compressor-map study |
+| **Status** | 🟡 In progress – steady-state model calibrated, engine dynamics added |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
 
@@ -52,4 +52,29 @@ Full results: [results/results.md](results/results.md)
 - **Power falls with altitude** (about 17 % by 6000 m at max continuous settings) although the turbo still holds manifold pressure. Without an intercooler the compressed air gets hotter as the pressure ratio rises, and the model leaves out the lower exhaust back-pressure at altitude. A compressor map and back-pressure model are planned for 20 Dec.
 - **No torque peak.** The real engine's torque peaks at 4900 rpm; with a constant volumetric efficiency the model's torque keeps rising at lower rpm.
 - **Every value is fitted.** With only five published numbers there is no independent check yet. Real test-bench data is needed, and the manifold pressure settings (39.9 / 35.4 inHg) must be confirmed against the engine's operator manual.
-- Steady state only; engine dynamics and temperatures over time come next (19 Dec).
+
+---
+
+## Engine dynamics
+
+`dynamics.py` adds three states that change over time on top of the steady-state model, so the Digital Twin knows how the engine gets from one operating point to the next:
+
+1. **Turbo pressure ratio**, which lags behind demand (slower at low power, when there is little exhaust energy to spin the turbo).
+2. **Manifold pressure**, which fills through the cylinders (about 0.1 s).
+3. **Engine speed**, from shaft inertia and propeller load.
+
+```bash
+python dynamics.py          # throttle-step simulations, writes results/dynamics.md
+```
+
+| Throttle step (sea level) | Manifold pressure settles (90 %) | rpm settles (90 %) |
+|---|---|---|
+| Low power → take-off | 1.9 s (0.1 s without turbo lag) | 1.5 s |
+| Cruise → take-off | 2.5 s | 2.8 s |
+| Take-off → cruise | 0.07 s | 0.7 s |
+
+![Throttle step](results/dynamics_step.png)
+
+**Found:** at 4000 m, full throttle with a fixed-pitch propeller overspeeds the engine to about 6400 rpm (limit 5800): thin air unloads the propeller while the turbo still gives full boost. The UAV needs a constant-speed propeller or an rpm limit at altitude.
+
+**Assumed, not measured:** manifold volume, shaft inertia, turbo time constants, throttle-to-pressure map and fixed-pitch propeller. Full list: [results/dynamics.md](results/dynamics.md). Temperatures over time (CHT, oil) come with the thermal model next.
