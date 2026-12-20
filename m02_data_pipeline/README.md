@@ -6,7 +6,7 @@ Cleans, resamples and normalises the time-series data, extracts features and sto
 |---|---|
 | **Input** | Raw samples |
 | **Output** | Clean time series, feature vectors |
-| **Planned work** | Synthetic data generator (done), preprocessing (done), feature extraction (done), storage |
+| **Planned work** | Synthetic data generator (done), physics-driven generator v2 (done), preprocessing (done), feature extraction (done), storage |
 | **Status** | 🟡 In progress |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
@@ -38,6 +38,25 @@ Example: turbocharger degradation starting at 40 % of the flight. Boost pressure
 ![Turbo degradation](../data/synthetic/flight_turbo_degradation.png)
 
 > These are simplified, physics-inspired relationships, not a validated engine model. The validated model is the job of M3.
+
+---
+
+## Generator v2 (physics-driven)
+
+`generator_v2.py` replaces the hand-picked sensor offsets of version 1 with the calibrated M3 engine model (mean-value engine model, propeller load balance, thermal model). A fault is now a slow change of a **health factor** of the model (for example `h_turbo` from 1.0 to 0.75), and the model decides how every sensor reacts, so the sensors stay consistent with each other.
+
+Each flight also gets its own mission and weather from its seed: cruise altitude 3000–6000 m, cruise length 1–4 h, cruise power, ISA temperature deviation −15 to +20 °C and turbulence. The true health factors are saved in every flight (`h_turbo, h_injector, h_combustion, h_cooling, h_oil_pump, h_friction`), so later modules can be scored against them.
+
+```bash
+cd m02_data_pipeline
+python generator_v2.py --fault injector_clog --onset 0.4 --plot   # one flight
+python generator_v2.py --all --dt 5                               # every fault, same mission
+python generator_v2.py --compare                                  # results/generator_v2.md
+```
+
+Output columns: the v1 columns plus `ias_ms, power_kw, h_*, isa_dev_c`. Results, fault signatures and limitations: [results/generator_v2.md](results/generator_v2.md).
+
+Main findings: rpm hardly changes in cruise because the propeller governor holds it, so power loss shows in fuel flow and EGT instead; a worn turbo only loses manifold pressure high up or at climb power; bearing wear heats the oil; the thermostat hides most of a radiator loss in cold cruise. The model has no EGT peak near stoichiometric, so the EGT sign for a lean (clogged) injector must be checked on real data.
 
 ---
 
