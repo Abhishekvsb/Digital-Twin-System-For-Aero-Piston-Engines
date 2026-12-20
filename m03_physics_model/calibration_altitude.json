@@ -1,0 +1,22 @@
+{
+  "engine": {
+    "displacement_m3": 0.0012112,
+    "eta_v": 1.0525272415684845,
+    "eta_i": 0.40584019479120126,
+    "eta_c": 0.7,
+    "pr_max": 2.6,
+    "fmep_a": 97000.0,
+    "fmep_b": 15000.0,
+    "fmep_c": 5000.0,
+    "exhaust_heat_frac": 0.33,
+    "h_turbo": 1.0,
+    "h_injector": 1.0,
+    "h_combustion": 1.0
+  },
+  "turbo": {
+    "area_t_m2": 0.0002,
+    "eta_t": 0.65,
+    "r_c": 9.0,
+    "w_max": 6744.697446266205
+  }
+}

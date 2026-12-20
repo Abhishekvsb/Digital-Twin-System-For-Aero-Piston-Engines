@@ -6,8 +6,8 @@ Thermodynamic and mechanical model of the engine: combustion, turbocharger, cool
 |---|---|
 | **Input** | Throttle, altitude, outside air temperature |
 | **Output** | Expected engine states |
-| **Planned work** | Steady-state mean-value model (done), engine dynamics (done), thermal model (done), altitude / compressor-map study |
-| **Status** | 🟡 In progress – steady-state model, engine dynamics and thermal model done |
+| **Planned work** | Steady-state mean-value model (done), engine dynamics (done), thermal model (done), altitude study (done), validation on real data |
+| **Status** | 🟡 In progress – steady-state, dynamics, thermal model and altitude study done |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
 
@@ -49,7 +49,7 @@ Full results: [results/results.md](results/results.md)
 
 ## Open issues
 
-- **Power falls with altitude** (about 17 % by 6000 m at max continuous settings) although the turbo still holds manifold pressure. Without an intercooler the compressed air gets hotter as the pressure ratio rises, and the model leaves out the lower exhaust back-pressure at altitude. A compressor map and back-pressure model are planned for 20 Dec.
+- **Power falls with altitude** (about 17 % by 6000 m at max continuous settings) although the turbo still holds manifold pressure. Without an intercooler the compressed air gets hotter as the pressure ratio rises, and the model leaves out the lower exhaust back-pressure at altitude. Update 20 Dec: see the altitude study below.
 - **No torque peak.** The real engine's torque peaks at 4900 rpm; with a constant volumetric efficiency the model's torque keeps rising at lower rpm.
 - **Every value is fitted.** With only five published numbers there is no independent check yet. Real test-bench data is needed, and the manifold pressure settings (39.9 / 35.4 inHg) must be confirmed against the engine's operator manual.
 
@@ -101,3 +101,30 @@ Healthy mission: CHT peaks at 116 °C at take-off (limit 135) and settles at 88 
 **Finding:** in cold cruise at 5000 m the thermostat hides a radiator that has lost 40 % of its performance: CHT rises only 5 °C, so a fixed CHT limit would not catch F4. The Digital Twin needs to estimate how hard the cooling system is working, not just compare CHT with a limit.
 
 **Assumed, not measured:** heat capacities, heat shares, cooler sizes (calibrated to mid-range normal temperatures, not to Rotax data), thermostat settings and airspeeds. Full results: [results/thermal.md](results/thermal.md)
+
+---
+
+## Altitude study
+
+`altitude.py` revisits the power loss at altitude with a published reference: the Rotax 914 Operator's Manual (as quoted on [rotax-owner.com](https://rotax-owner.com/en/912-914-technical-questions/9836-914-critical-altitude-max-mp-vs-throttle-position)) says take-off manifold pressure is available up to **2450 m** and continuous manifold pressure up to **4875 m**.
+
+It replaces the guessed turbo limit with a **turbo power limit** and adds the **exhaust side**: a turbine power balance sets the exhaust back-pressure, which costs pumping work and leaves more residual gas in the cylinders.
+
+```bash
+python altitude.py          # writes results/altitude.md and calibration_altitude.json
+```
+
+| Critical altitude | Published | First model | New model |
+|---|---|---|---|
+| Continuous (35.4 inHg) | 4875 m | 6175 m | 4875 m (fitted) |
+| Take-off (39.9 inHg) | 2450 m | 5300 m | **2866 m** (not fitted, +416 m) |
+
+![Altitude](results/altitude.png)
+
+**What changed in our understanding**
+
+- One fitted number (the turbo power limit) now predicts the other critical altitude to within about 400 m; the first model was 2850 m off.
+- **The back-pressure idea was wrong:** back-pressure relative to manifold pressure goes *up* with altitude (1.12 → 1.22), so it adds to the power loss.
+- **The "power gap" was partly a misreading:** Rotax publishes where the *manifold pressure* is still available, not that the power stays constant. Without an intercooler, a turbo-normalised engine loses some power at constant manifold pressure (about 15 % by 4500 m in the model). Only measured power at altitude can say how much is real.
+
+Two tries that did not work are described at the top of `altitude.py`. Assumptions: compression ratio 9.0, turbine size and efficiencies.

@@ -81,3 +81,16 @@ def test_thermal_model_calibration_and_fault_effects():
     assert oil_pressure(5500, 120.0, tp) < 3.6 < oil_pressure(5500, 80.0, tp)
     tp.h_oil_pump = 0.5
     assert oil_pressure(5500, 100.0, tp) == pytest.approx(1.8)
+
+
+def test_altitude_model_turbo_limit_and_back_pressure():
+    import json
+    from altitude import EngineParams as EP, TurboParams, operating_point_alt
+    cal = json.load(open(os.path.join(HERE, "..", "m03_physics_model", "calibration_altitude.json")))
+    p, tp = EP(**cal["engine"]), TurboParams(**cal["turbo"])
+    sea = operating_point_alt(5500, 35.4, 0, p, tp)
+    assert sea["power_kw"] == pytest.approx(73.5, rel=0.02) and not sea["map_limited"]
+    assert operating_point_alt(5500, 35.4, 4500, p, tp)["map_inhg"] == pytest.approx(35.4, abs=0.3)
+    high = operating_point_alt(5500, 35.4, 6000, p, tp)
+    assert high["map_limited"] and high["map_inhg"] < 34
+    assert high["back_pressure_ratio"] > sea["back_pressure_ratio"]
