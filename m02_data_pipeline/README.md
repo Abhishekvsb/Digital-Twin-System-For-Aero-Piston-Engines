@@ -6,7 +6,7 @@ Cleans, resamples and normalises the time-series data, extracts features and sto
 |---|---|
 | **Input** | Raw samples |
 | **Output** | Clean time series, feature vectors |
-| **Planned work** | Synthetic data generator (done), physics-driven generator v2 (done), dataset v2 with mixed and sensor faults (done), preprocessing (done), feature extraction (done), storage |
+| **Planned work** | Synthetic data generator (done), physics-driven generator v2 (done), dataset v2 with mixed and sensor faults (done), preprocessing (done), feature extraction (done), storage + replay (done) |
 | **Status** | 🟡 In progress |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
@@ -70,6 +70,28 @@ python dataset_v2.py --report        # results/dataset_v2.md
 ```
 
 The CSVs are not committed; the same seed rebuilds the same dataset. In this model two faults add up to within about 5 % of the sum of the single faults, but a classifier trained only on single faults has never seen the combined pattern. M6 will be re-trained on this data. Details: [results/dataset_v2.md](results/dataset_v2.md).
+
+---
+
+## Storage and Replay
+
+`storage.py` keeps every flight at the ground station in one SQLite file (`FlightStore`): a flights table, a samples table (one row per sample, stored in time order), and an events table for alarms and fault onsets. Batches can be appended as M9 BATCH packets arrive; a re-sent packet replaces its rows instead of duplicating them. `FlightReplayer` plays a stored flight back sample by sample at real time, faster (e.g. 60x), or as fast as possible, so every later module can be tested on stored flights as if they were live.
+
+```bash
+python storage.py        # study: 24 h at 10 Hz and the 200-flight dataset v2 -> results/storage.md
+```
+
+```python
+from storage import FlightStore, FlightReplayer
+store = FlightStore("flights.db")
+fid = store.create_flight("test flight", {"aircraft": "UAV-01"})
+store.append(fid, df)                       # DataFrame with time_s and sensor columns
+store.query(fid, 600, 1200)                 # 10 min window
+for sample in FlightReplayer(store, fid, speed=60):
+    ...                                     # one hour of flight per minute
+```
+
+Result: a 24 h mission at 10 Hz (864,000 samples) is written thousands of times faster than the link delivers it, and any 10 min window reads back in about 20 ms. SQLite was chosen over the InfluxDB / TimescaleDB of the original plan because one ground station does not need a database server; a fleet would. Details: [results/storage.md](results/storage.md).
 
 ---
 
