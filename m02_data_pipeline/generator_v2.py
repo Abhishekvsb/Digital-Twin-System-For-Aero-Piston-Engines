@@ -110,17 +110,28 @@ def random_mission(rng):
     }
 
 
-def health_paths(n, fault, onset, severity):
-    """Health factor arrays: 1.0 until onset, then a linear drift to the fault value."""
+def fault_specs(fault, onset=0.5, severity=1.0):
+    """Normalise the fault argument to a list of (fault, onset, severity).
+    fault may be a name from FAULTS or a list of (name, onset, severity)."""
+    if isinstance(fault, str):
+        return [] if fault == "none" else [(fault, onset, severity)]
+    return [tuple(f) for f in fault if f[0] != "none"]
+
+
+def health_paths(n, specs):
+    """Health factor arrays: 1.0 until each fault's onset, then a linear drift
+    to the fault value. Returns (health dict, ramp per fault)."""
     h = {c: np.ones(n) for c in HEALTH_COLS}
-    ramp = np.zeros(n)
-    if fault != "none":
+    ramps = {}
+    for fault, onset, severity in specs:
+        ramp = np.zeros(n)
         k0 = int(onset * n)
         ramp[k0:] = np.linspace(0, severity, n - k0)
-    if fault in FAULT_HEALTH:
-        name, end = FAULT_HEALTH[fault]
-        h[name] = 1.0 + (end - 1.0) * ramp
-    return h, ramp
+        ramps[fault] = ramp
+        if fault in FAULT_HEALTH:
+            name, end = FAULT_HEALTH[fault]
+            h[name] = h[name] * (1.0 + (end - 1.0) * ramp)
+    return h, ramps
 
 
 def _steady_rpm(eng, p, map_t, alt, oat_c, guess):
@@ -135,7 +146,8 @@ def _steady_rpm(eng, p, map_t, alt, oat_c, guess):
 
 def generate(fault="none", onset=0.5, severity=1.0, dt=1.0, seed=42, mission=None):
     """
-    Generate one flight. Returns a DataFrame with the v1 columns plus the true
+    Generate one flight. fault is a name from FAULTS, or a list of
+    (name, onset, severity) for several faults at once. Returns a DataFrame with the v1 columns plus the true
     health factors (h_*), ISA deviation and indicated airspeed.
 
     mission: from random_mission(); if None it is drawn from `seed`, so the
@@ -154,7 +166,10 @@ def generate(fault="none", onset=0.5, severity=1.0, dt=1.0, seed=42, mission=Non
         plan.append((phase, k, map_t, np.linspace(alt0, alt_t, k), ias, rpm_max))
         alt0 = alt_t
     n = sum(p[1] for p in plan)
-    h, ramp = health_paths(n, fault, onset, severity)
+    specs = fault_specs(fault, onset, severity)
+    h, ramps = health_paths(n, specs)
+    ramp = np.max(list(ramps.values()), axis=0) if ramps else np.zeros(n)
+    zero = np.zeros(n)
 
     # turbulence: slowly varying airspeed and throttle disturbance (AR(1) noise)
     turb = mission["turbulence"]
@@ -181,7 +196,7 @@ def generate(fault="none", onset=0.5, severity=1.0, dt=1.0, seed=42, mission=Non
             tp.h_cooling, tp.h_oil_pump = h["h_cooling"][i], h["h_oil_pump"][i]
             mt = float(np.clip(map_t + jitter[i], 10.0, 39.9))
             guess = rpm_tab(mt, alt)
-            rpm = guess if fault == "none" and ramp[i] == 0 else _steady_rpm(eng, p, mt, alt, oat, guess)
+            rpm = guess if ramp[i] == 0 else _steady_rpm(eng, p, mt, alt, oat, guess)
             rpm = min(rpm, rpm_max)
             op = operating_point(rpm, mt, alt, oat, p)
             v = max(ias + gust[i], 5.0)
@@ -206,24 +221,25 @@ def generate(fault="none", onset=0.5, severity=1.0, dt=1.0, seed=42, mission=Non
 
     # vibration: no physics model yet, v1 relation plus fault terms
     vib = 0.25 + 0.35 * df["rpm"].to_numpy() / 5500
-    if fault == "bearing_wear":
-        vib = vib + 1.5 * ramp
-    if fault == "spark_plug":
-        vib = vib + 0.9 * ramp
+    vib = vib + 1.5 * ramps.get("bearing_wear", zero) + 0.9 * ramps.get("spark_plug", zero)
     df["vib_rms_g"] = vib
 
     for c, sd in NOISE.items():
         df[c] = df[c] + rng.normal(0, sd, n)
     df["vib_rms_g"] = df["vib_rms_g"].abs()
 
-    if fault == "sensor_drift":
-        df["egt_c"] += 90 * ramp
-    if fault == "spark_plug":
-        spikes = rng.random(n) < 0.02 * ramp
+    if "sensor_drift" in ramps:
+        df["egt_c"] += 90 * ramps["sensor_drift"]
+    if "spark_plug" in ramps:
+        spikes = rng.random(n) < 0.02 * ramps["spark_plug"]
         df.loc[spikes, "rpm"] -= 250
         df.loc[spikes, "vib_rms_g"] += 1.2
 
-    df["fault"] = np.where(ramp > 0, fault, "none")
+    # label: the faults present at each sample, joined with "+" ("none" if healthy)
+    label = np.full(n, "", dtype=object)
+    for f, r in ramps.items():
+        label = np.where(r > 0, np.where(label == "", f, label + "+" + f), label)
+    df["fault"] = np.where(label == "", "none", label)
     df["fault_severity"] = ramp
     for c in HEALTH_COLS:
         df[c] = h[c]

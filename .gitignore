@@ -26,3 +26,6 @@ data/processed/
 
 # Test runs
 .pytest_cache/
+
+# Generated datasets (rebuild with the scripts)
+data/synthetic_v2/

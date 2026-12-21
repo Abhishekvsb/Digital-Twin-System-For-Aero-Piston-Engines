@@ -6,7 +6,7 @@ Cleans, resamples and normalises the time-series data, extracts features and sto
 |---|---|
 | **Input** | Raw samples |
 | **Output** | Clean time series, feature vectors |
-| **Planned work** | Synthetic data generator (done), physics-driven generator v2 (done), preprocessing (done), feature extraction (done), storage |
+| **Planned work** | Synthetic data generator (done), physics-driven generator v2 (done), dataset v2 with mixed and sensor faults (done), preprocessing (done), feature extraction (done), storage |
 | **Status** | 🟡 In progress |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
@@ -57,6 +57,19 @@ python generator_v2.py --compare                                  # results/gene
 Output columns: the v1 columns plus `ias_ms, power_kw, h_*, isa_dev_c`. Results, fault signatures and limitations: [results/generator_v2.md](results/generator_v2.md).
 
 Main findings: rpm hardly changes in cruise because the propeller governor holds it, so power loss shows in fuel flow and EGT instead; a worn turbo only loses manifold pressure high up or at climb power; bearing wear heats the oil; the thermostat hides most of a radiator loss in cold cruise. The model has no EGT peak near stoichiometric, so the EGT sign for a lean (clogged) injector must be checked on real data.
+
+---
+
+## Dataset v2 (mixed faults and sensor faults)
+
+`dataset_v2.py` builds many flights with generator v2, each with its own mission and weather and a random scenario: healthy (25 %), one engine fault (35 %), two engine faults at once (20 %) or a sensor fault (20 %, half of them on top of an engine fault). Sensor faults corrupt one recorded signal while the engine stays healthy: stuck CHT sensor, oil pressure dropouts, MAP sensor bias, noisy rpm pickup. Each flight keeps the true health factors and labels (`fault`, `sensor_fault`, `fault_severity`).
+
+```bash
+python dataset_v2.py                 # 200 flights (about 650 flight hours) -> data/synthetic_v2/dataset/
+python dataset_v2.py --report        # results/dataset_v2.md
+```
+
+The CSVs are not committed; the same seed rebuilds the same dataset. In this model two faults add up to within about 5 % of the sum of the single faults, but a classifier trained only on single faults has never seen the combined pattern. M6 will be re-trained on this data. Details: [results/dataset_v2.md](results/dataset_v2.md).
 
 ---
 
