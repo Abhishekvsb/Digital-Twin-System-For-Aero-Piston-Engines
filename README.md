@@ -14,11 +14,11 @@
 
 | Module | Status | What exists now |
 |---|---|---|
-| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 58 unit tests run on every push |
+| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 62 unit tests run on every push |
 | M1 Data Acquisition | 🟡 In progress | CAN frame decoder, simulated engine CAN bus, on-board reader + ring buffer: 914/915 corrupted frames rejected, silent sensor flagged stale |
 | M2 Data Pipeline | 🟡 In progress | Synthetic data generator (7 faults), physics-driven generator v2, dataset v2 (200 flights, mixed and sensor faults), preprocessing, residual features, SQLite storage + flight replay (24 h at 10 Hz written in about 6 s) |
 | M3 Physics Engine Model | 🟡 In progress | Mean-value engine model (within 2 % of published Rotax 914 data), dynamics, thermal model, turbo limit matching published critical altitudes within ~400 m |
-| M4 Digital Twin Core | 🟡 In progress | Physics twin predicts every sensor from the M3 model: 35/35 faults detected vs 26/35 with the old regression, alarm limits 5–10x tighter (synthetic data, deliberate model error) |
+| M4 Digital Twin Core | 🟡 In progress | Physics twin predicts every sensor: 35/35 faults detected vs 26/35 with the old regression. Kalman filter keeps the twin in step: CHT error 0.07 °C vs 0.80 °C raw, bridges lost sensors, flags a stuck sensor (synthetic data) |
 | M5 Health Monitoring | 🟡 In progress | Anomaly detector + Engine Health Index with alarm limits per flight phase: 7/7 faults detected, 0.1 % false alarms (synthetic data) |
 | M6 Fault Diagnosis | 🟡 In progress | Random Forest classifier: names 7 fault types, 99.8 % window accuracy on unseen synthetic flights |
 | M7 Prognostics / RUL | ⚪ Planned | — |
