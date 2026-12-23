@@ -1,14 +1,33 @@
-# AI-Enabled Real-Time Digital Twin System for Aero Piston Engines in MALE UAVs
+<div align="center">
 
-> Health Monitoring · Fault Prediction · Mission Reliability Enhancement
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0b1120,50:7c2d12,100:f97316&height=220&section=header&text=Aero%20Engine%20Digital%20Twin&fontSize=52&fontColor=ffffff&animation=fadeIn&desc=AI-Enabled%20Real-Time%20Health%20Monitoring%20%7C%20MALE%20UAVs&descAlignY=72" alt="Aero Engine Digital Twin banner" width="100%" />
 
-![Status](https://img.shields.io/badge/status-planning-blue)
-![Domain](https://img.shields.io/badge/domain-aerospace%20%7C%20UAV-informational)
-![AI](https://img.shields.io/badge/AI-ML%20%7C%20Deep%20Learning-orange)
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=JetBrains+Mono&size=19&duration=3000&pause=1000&color=F97316&center=true&vCenter=true&width=700&lines=Physics+model+%2B+AI+running+beside+the+real+engine;Detect+faults+before+limits+are+crossed;Predict+remaining+useful+life;Quantify+mission+risk+in+real+time)](https://git.io/typing-svg)
+
+**AI-Enabled Real-Time Digital Twin System for Aero Piston Engines in MALE UAVs**
+
+*Health Monitoring · Fault Prediction · Mission Reliability Enhancement*
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
+![SciPy](https://img.shields.io/badge/SciPy-8CAAE6?style=for-the-badge&logo=scipy&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+
+[![Tests](https://github.com/Abhishekvsb/Digital-Twin-System-For-Aero-Piston-Engines/actions/workflows/tests.yml/badge.svg)](https://github.com/Abhishekvsb/Digital-Twin-System-For-Aero-Piston-Engines/actions/workflows/tests.yml)
+![Modules](https://img.shields.io/badge/Modules-10-f97316)
+![Engine](https://img.shields.io/badge/Engine-Rotax_914--class-0ea5e9)
+![Data](https://img.shields.io/badge/Data-Synthetic_%2B_published_specs-orange)
+![Target](https://img.shields.io/badge/v1.0-31_Dec_2026-8b5cf6)
+
+[Status](#-project-status) · [Highlights](#-results-so-far) · [Architecture](#-system-architecture) · [Modules](#-ten-modules) · [Quick start](#-quick-start) · [Roadmap](#-roadmap)
+
+</div>
 
 ---
 
-## Project Status
+## 📊 Project Status
 
 **Last updated:** 22 Dec 2026 · **Current phase:** Phase 3 – Physics engine model, Digital Twin core & AI models
 
@@ -26,9 +45,9 @@
 | M9 Telemetry | 🟡 In progress | Binary packets + compression (1.56 of 20 kbps), AES-256-GCM encryption, store-and-forward link simulator: no data lost through a 5-min dropout |
 | M10 GCS Dashboard | ⚪ Planned | — |
 
-Full details: [Phase 2 progress report](docs/progress_report_phase2.md)
+Every module folder has its own README with details, results and limitations. Earlier summary: [Phase 2 progress report](docs/progress_report_phase2.md).
 
-## Next Steps
+### 🧭 Next Steps
 
 | When | Work |
 |---|---|
@@ -40,45 +59,52 @@ Full details: [Phase 2 progress report](docs/progress_report_phase2.md)
 
 ---
 
-## 1. Overview
+## 🛩️ Mission overview
 
-Medium-Altitude Long-Endurance (MALE) UAVs commonly use aero piston engines (e.g., Rotax 914/915-class turbocharged engines) that run for 20+ hours per mission. A single engine failure in flight usually means loss of the mission and often of the aircraft.
+Medium-Altitude Long-Endurance (MALE) UAVs commonly use turbocharged aero piston engines (Rotax 914/915-class) that run for 20+ hours per mission. A single engine failure in flight usually means loss of the mission and often of the aircraft.
 
-This project builds a **real-time Digital Twin** of the aero piston engine: a virtual replica that runs alongside the physical engine, is fed continuously by live sensor telemetry, and uses **physics-based models + AI/ML** to:
+This project builds a **real-time Digital Twin** of the engine: a virtual replica that runs beside the physical engine, is fed continuously by live sensor telemetry, and uses **physics-based models + AI/ML** to:
 
-- Monitor engine health in real time
-- Detect anomalies and diagnose faults early
-- Predict Remaining Useful Life (RUL) of critical components
-- Estimate mission reliability and support go / no-go and in-flight decisions
+- 🔍 monitor engine health in real time
+- ⚠️ detect anomalies and diagnose faults early
+- ⏳ predict the Remaining Useful Life (RUL) of critical components
+- 🎯 estimate mission reliability and support go / no-go and in-flight decisions
+
+| Current practice | Limitation | What the twin adds |
+|---|---|---|
+| Fixed-interval maintenance | Parts replaced too early or fail before schedule | Wear estimate per part (condition-based maintenance) |
+| Threshold alarms (EGT, CHT, oil pressure) | Alerts come late, after the fault has developed | Residuals against a physics model catch small changes early |
+| Post-flight log analysis | No in-flight decision support | Live health index, fault name and confidence at the ground station |
+| No mission-level risk estimate | Operator cannot judge if the engine can finish the mission | Probability of mission success and recommended action |
 
 ---
 
-## 2. Problem Statement
+## 🏆 Results so far
 
-| Current Practice | Limitation |
+All results below come from **synthetic data** (simulated flights, calibrated to published Rotax 914 figures). Nothing has been validated on a real engine yet; each module README lists its assumptions and limitations.
+
+<div align="center">
+
+![Faults](https://img.shields.io/badge/Faults_detected_by_twin-35%2F35-16a34a?style=for-the-badge)
+![Model](https://img.shields.io/badge/Engine_model_error-%E2%89%A42%25-0ea5e9?style=for-the-badge)
+![Bandwidth](https://img.shields.io/badge/Telemetry-1.56_of_20_kbps-8b5cf6?style=for-the-badge)
+![Encryption](https://img.shields.io/badge/Link-AES--256--GCM-334155?style=for-the-badge)
+
+</div>
+
+| Area | Result |
 |---|---|
-| Fixed-interval (time-based) maintenance | Parts replaced too early or fail before schedule |
-| Threshold-based alarms (EGT, CHT, oil pressure limits) | Alerts come late, after the fault has developed |
-| Post-flight manual log analysis | No in-flight decision support |
-| No mission-level risk estimate | Operators cannot judge if the engine can safely finish the mission |
-
-**Goal:** move from *reactive* to *predictive* maintenance and give operators a quantified, real-time view of engine health and mission risk.
-
----
-
-## 3. Objectives
-
-1. Acquire and stream real-time engine data from onboard sensors / ECU.
-2. Build a physics-based engine model calibrated to the real engine.
-3. Synchronise the model with live data to form a Digital Twin.
-4. Detect anomalies and classify faults using ML/DL models.
-5. Predict RUL of key components (spark plugs, turbocharger, bearings, cylinders, fuel system).
-6. Compute mission reliability and recommend actions (continue / reduce power / RTB).
-7. Visualise everything in a Ground Control Station (GCS) dashboard.
+| Physics engine model (M3) | Within 2 % of published Rotax 914 power and fuel data; turbo limit matches published critical altitudes within ~400 m |
+| Digital twin residuals (M4) | 35 of 35 faulty test flights detected, against 26 of 35 for the earlier regression model; alarm limits 5–10x tighter |
+| Kalman filter (M4) | Cylinder head temperature error 0.07 °C vs 0.80 °C for the raw sensor; lost sensors bridged, stuck sensor flagged |
+| Health monitoring (M5) | 7/7 fault types detected with 0.1 % false alarms using per-phase limits |
+| Fault diagnosis (M6) | 99.8 % window accuracy naming 7 fault types on unseen flights |
+| Telemetry (M9) | 1.56 kbps of the 20 kbps budget; no data lost through a 5-minute link dropout |
+| Storage (M2) | 24 h of 10 Hz data written in about 6 s; any 10-minute window read back in about 20 ms |
 
 ---
 
-## 4. System Architecture
+## 🧩 System Architecture
 
 ```mermaid
 flowchart LR
@@ -94,13 +120,21 @@ flowchart LR
     I --> J
     J --> K[M10: GCS Dashboard<br/>& Alerts]
     E --> K
+    classDef edge fill:#0c4a6e,stroke:#38bdf8,color:#fff;
+    classDef twin fill:#164e63,stroke:#22d3ee,color:#fff;
+    classDef ai fill:#312e81,stroke:#818cf8,color:#fff;
+    classDef ops fill:#1e293b,stroke:#94a3b8,color:#fff;
+    class A,B,C edge;
+    class D,E,F twin;
+    class G,H,I ai;
+    class J,K ops;
 ```
+
+**Data flow:** sensors → on-board acquisition (M1) → secure telemetry (M9) → data pipeline (M2) → Digital Twin core (M4, using the physics model M3) → health monitoring (M5) → fault diagnosis (M6) and remaining-life prediction (M7) → mission reliability (M8) → ground station dashboard (M10).
 
 ---
 
-## 5. Modules
-
-The project is divided into **10 modules**.
+## 🔧 Ten modules
 
 | # | Module | Purpose | Key Techniques / Tools |
 |---|---|---|---|
@@ -115,113 +149,104 @@ The project is divided into **10 modules**.
 | M9 | **Telemetry & Communication** | Secure, low-bandwidth link between UAV and ground | MAVLink, data compression, AES encryption, store-and-forward |
 | M10 | **GCS Dashboard & Alerting** | Live visualisation of engine state, health, faults, RUL and mission risk | React / Grafana, WebSockets, 3D engine view (Three.js / Unity) |
 
-### Cross-cutting: Testing, Validation & Simulation
-- Software-in-the-Loop (SIL) and Hardware-in-the-Loop (HIL) testing
-- Fault injection with synthetic and simulated data
-- Model accuracy, latency and false-alarm benchmarks
+**Engine parameters monitored:** EGT, CHT, coolant and oil temperature, oil pressure, rpm, manifold pressure, throttle, power, fuel flow, boost, vibration, altitude, outside air temperature, airspeed.
+
+**Faults targeted:** spark plug misfire (F1) · turbocharger wear (F2) · injector clogging (F3) · cooling degradation (F4) · oil system faults (F5) · bearing / crankshaft wear (F6) · detonation (F7) · sensor faults and drift (F8).
 
 ---
 
-## 6. Engine Parameters Monitored
+## 🚀 Quick start
 
-| Category | Parameters |
-|---|---|
-| Thermal | Exhaust Gas Temperature (EGT), Cylinder Head Temperature (CHT), coolant temperature |
-| Lubrication | Oil pressure, oil temperature |
-| Performance | RPM, Manifold Absolute Pressure (MAP), throttle position, power output |
-| Fuel | Fuel flow, fuel pressure, mixture / lambda |
-| Turbocharger | Boost pressure, turbo speed, wastegate position |
-| Mechanical | Vibration (accelerometers), crankshaft / bearing signals |
-| Ignition | Spark timing, misfire indicators |
-| Environment | Altitude, outside air temperature, airspeed |
+```bash
+git clone https://github.com/Abhishekvsb/Digital-Twin-System-For-Aero-Piston-Engines.git
+cd Digital-Twin-System-For-Aero-Piston-Engines
+pip install -r requirements.txt
 
----
+pytest -q                                         # run all unit tests
 
-## 7. Faults Targeted
-
-- Spark plug degradation / misfire
-- Turbocharger wear and boost loss
-- Fuel injector clogging / fuel system faults
-- Cooling system degradation (overheating)
-- Oil system faults (pressure loss, contamination)
-- Bearing and crankshaft wear (vibration-based)
-- Detonation / abnormal combustion
-- Sensor faults and drift
-
----
-
-## 8. Technology Stack (Planned)
-
-| Layer | Technologies |
-|---|---|
-| Languages | Python, C/C++, MATLAB |
-| Modelling | MATLAB/Simulink, Python (SciPy, FMI/FMU) |
-| AI/ML | PyTorch / TensorFlow, Scikit-learn, XGBoost |
-| Streaming & Storage | MQTT / Kafka, InfluxDB / TimescaleDB |
-| Communication | MAVLink, CAN |
-| Visualisation | React, Grafana, Three.js |
-| Deployment | Docker, NVIDIA Jetson (edge), Linux |
-
----
-
-## 9. Planned Repository Structure
-
+python m03_physics_model/calibrate.py             # calibrate the physics engine model
+python m02_data_pipeline/generator_v2.py --plot   # simulate a flight with the physics model
+python m04_digital_twin_core/residuals.py         # digital twin vs the regression baseline
+python m04_digital_twin_core/ekf.py               # Kalman filter study
 ```
-├── docs/                  # Design documents, diagrams, reports
-├── data/                  # Sample / synthetic datasets
-├── m01_data_acquisition/
-├── m02_data_pipeline/
-├── m03_physics_model/
-├── m04_digital_twin_core/
-├── m05_health_monitoring/
-├── m06_fault_diagnosis/
-├── m07_prognostics_rul/
-├── m08_mission_reliability/
-├── m09_telemetry/
-├── m10_gcs_dashboard/
-├── tests/                 # SIL / HIL / unit tests
+
+Requires Python 3.10 or newer. Each script writes its results (Markdown + plots) into the module's `results/` folder.
+
+---
+
+## 🗂️ Repository structure
+
+```text
+Digital-Twin-System-For-Aero-Piston-Engines/
+├── docs/                     # requirements, architecture, progress reports
+├── data/                     # sample datasets (large data is regenerated, not committed)
+├── m01_data_acquisition/     # CAN frames, simulated engine bus, on-board reader
+├── m02_data_pipeline/        # data generators, preprocessing, features, storage + replay
+├── m03_physics_model/        # mean-value engine model, dynamics, thermal, altitude
+├── m04_digital_twin_core/    # residuals, Kalman filter, health-factor estimation
+├── m05_health_monitoring/    # anomaly detection, engine health index
+├── m06_fault_diagnosis/      # fault classifier
+├── m07_prognostics_rul/      # remaining useful life (planned)
+├── m08_mission_reliability/  # mission success probability (planned)
+├── m09_telemetry/            # binary packets, compression, encryption, link simulator
+├── m10_gcs_dashboard/        # ground station dashboard (planned)
+├── tests/                    # unit tests, run on every push by GitHub Actions
+├── requirements.txt
 └── README.md
 ```
 
-> Latest progress: see [docs/progress_report_phase2.md](docs/progress_report_phase2.md).
-
 ---
 
-## 10. Roadmap
+## 📅 Roadmap
 
 | Phase | Work | Modules | Status |
 |---|---|---|---|
 | Phase 1 | Requirements, literature survey, data collection plan | — | ✅ Done |
-| Phase 2 | Data acquisition and pipeline setup | M1, M2, M9 | 🟡 In progress |
-| Phase 3 | Physics-based engine model and Digital Twin core | M3, M4 | ⚪ Planned |
-| Phase 4 | AI models for anomaly detection, fault diagnosis and RUL | M5, M6, M7 | 🟡 Started (M5 baseline) |
+| Phase 2 | Data acquisition and pipeline setup | M1, M2, M9 | ✅ Done (refined as later modules need) |
+| Phase 3 | Physics-based engine model and Digital Twin core | M3, M4 | 🟡 In progress |
+| Phase 4 | AI models for anomaly detection, fault diagnosis and RUL | M5, M6, M7 | 🟡 In progress |
 | Phase 5 | Mission reliability and decision support | M8 | ⚪ Planned |
-| Phase 6 | Dashboard, integration and SIL/HIL validation | M10, Testing | ⚪ Planned |
+| Phase 6 | Dashboard, integration and software-in-the-loop validation | M10, Testing | ⚪ Planned |
 
 ---
 
-## 11. Expected Outcomes
+## 🧪 Tech stack
 
-- Early fault detection before limits are exceeded
-- Accurate RUL prediction for condition-based maintenance
-- Higher mission success rate and lower risk of in-flight engine failure
-- Lower maintenance cost and downtime
-- Real-time, explainable decision support for UAV operators
-
----
-
-## 12. Applications
-
-- Military and civil MALE UAV fleets
-- General aviation piston engines
-- Engine test benches and maintenance (MRO) centres
+| Layer | Used now | Planned / for real hardware |
+|---|---|---|
+| Language | Python | C/C++ for embedded parts |
+| Modelling | NumPy, SciPy (mean-value engine model, thermal model) | MATLAB/Simulink, FMI/FMU |
+| AI / ML | scikit-learn | PyTorch / TensorFlow, XGBoost |
+| Storage | SQLite | InfluxDB / TimescaleDB for a fleet |
+| Communication | Simulated CAN bus, binary packets, AES-256-GCM | CAN, MAVLink |
+| Visualisation | Matplotlib | Web dashboard (M10) |
+| Testing | pytest, GitHub Actions | Hardware-in-the-loop |
 
 ---
 
-## 13. License
+## ⚠️ Limitations
+
+- All data so far is **synthetic**. The physics model is calibrated to published Rotax 914 figures, not to measurements from a real engine.
+- Fault effects come from the model's health factors; real faults may look different.
+- No hardware-in-the-loop or flight test has been done.
+- Each module README lists its own assumptions and known weak points.
+
+---
+
+## 👤 Developer
+
+**Abhishek**
+
+[![GitHub](https://img.shields.io/badge/GitHub-Abhishekvsb-181717?style=for-the-badge&logo=github)](https://github.com/Abhishekvsb)
+
+## 📄 License
 
 To be decided.
 
-## 14. Contributors
+<div align="center">
 
-To be added.
+**AERO ENGINE DIGITAL TWIN · MALE UAV · RESEARCH PROTOTYPE**
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0b1120,100:f97316&height=100&section=footer" width="100%" alt="footer" />
+
+</div>
