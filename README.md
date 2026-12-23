@@ -33,13 +33,13 @@
 
 | Module | Status | What exists now |
 |---|---|---|
-| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 65 unit tests run on every push |
+| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 68 unit tests run on every push |
 | M1 Data Acquisition | 🟡 In progress | CAN frame decoder, simulated engine CAN bus, on-board reader + ring buffer: 914/915 corrupted frames rejected, silent sensor flagged stale |
 | M2 Data Pipeline | 🟡 In progress | Synthetic data generator (7 faults), physics-driven generator v2, dataset v2 (200 flights, mixed and sensor faults), preprocessing, residual features, SQLite storage + flight replay (24 h at 10 Hz written in about 6 s) |
 | M3 Physics Engine Model | 🟡 In progress | Mean-value engine model (within 2 % of published Rotax 914 data), dynamics, thermal model, turbo limit matching published critical altitudes within ~400 m |
 | M4 Digital Twin Core | 🟡 In progress | Physics twin predicts every sensor (35/35 faults vs 26/35 before), Kalman filter (CHT error 0.07 °C), in-flight wear estimates for turbo, injector, radiator, friction and oil pump: each fault moves its own factor, found at 2–9 % wear (synthetic data) |
-| M5 Health Monitoring | 🟡 In progress | Anomaly detector + Engine Health Index with alarm limits per flight phase: 7/7 faults detected, 0.1 % false alarms (synthetic data) |
-| M6 Fault Diagnosis | 🟡 In progress | Random Forest classifier: names 7 fault types, 99.8 % window accuracy on unseen synthetic flights |
+| M5 Health Monitoring | 🟡 In progress | Anomaly detector + Engine Health Index with per-phase limits. On the harder 200-flight dataset with physics-twin residuals: 34/35 single-fault and 18/18 two-fault flights detected, 0.09 % false alarms; sensor faults only 2/10 (synthetic data) |
+| M6 Fault Diagnosis | 🟡 In progress | Random Forest on physics-twin residuals, 7 engine faults + 4 sensor faults: 89 % right on single faults, 93 % name one of two simultaneous faults (harder v2 data; the earlier 99.8 % was on easy v1 data) |
 | M7 Prognostics / RUL | ⚪ Planned | — |
 | M8 Mission Reliability | ⚪ Planned | — |
 | M9 Telemetry | 🟡 In progress | Binary packets + compression (1.56 of 20 kbps), AES-256-GCM encryption, store-and-forward link simulator: no data lost through a 5-min dropout |
@@ -97,8 +97,8 @@ All results below come from **synthetic data** (simulated flights, calibrated to
 | Physics engine model (M3) | Within 2 % of published Rotax 914 power and fuel data; turbo limit matches published critical altitudes within ~400 m |
 | Digital twin residuals (M4) | 35 of 35 faulty test flights detected, against 26 of 35 for the earlier regression model; alarm limits 5–10x tighter |
 | Kalman filter (M4) | Cylinder head temperature error 0.07 °C vs 0.80 °C for the raw sensor; lost sensors bridged, stuck sensor flagged |
-| Health monitoring (M5) | 7/7 fault types detected with 0.1 % false alarms using per-phase limits |
-| Fault diagnosis (M6) | 99.8 % window accuracy naming 7 fault types on unseen flights |
+| Health monitoring (M5) | On the harder 200-flight dataset: 34 of 35 single-fault and 18 of 18 two-fault test flights detected, 0.09 % false alarms |
+| Fault diagnosis (M6) | 89 % of single faults named right on the harder dataset, and one of two simultaneous faults in 93 % (99.8 % on the easier first dataset) |
 | Telemetry (M9) | 1.56 kbps of the 20 kbps budget; no data lost through a 5-minute link dropout |
 | Storage (M2) | 24 h of 10 Hz data written in about 6 s; any 10-minute window read back in about 20 ms |
 

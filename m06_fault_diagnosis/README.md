@@ -50,3 +50,25 @@ Full results: [results/results.md](results/results.md)
 - **Synthetic data, one clean fault at a time.** Each fault has its own clear pattern, so these numbers are an upper bound. Real engine data and simultaneous faults will score lower; the re-test on harder physics-based data is planned for 23 Dec.
 - Windows before a fault reaches severity 0.05 are not scored; finding a fault that early is M5's job.
 - F7 detonation needs high-rate vibration data and is not included yet.
+
+---
+
+## Re-evaluation on Dataset v2 (harder data)
+
+[`evaluate_v2.py`](../m05_health_monitoring/evaluate_v2.py) (in M5) re-tests M5 and M6 on the 200-flight dataset v2 (own mission and weather per flight, physics-based faults, two faults at once, sensor faults; test engine deliberately different from the twin's model). Flights 0–119 train, 120–199 test.
+
+```bash
+cd m05_health_monitoring        # the script lives in M5
+python evaluate_v2.py      # about 2 minutes; results/evaluation_v2.md
+```
+
+| On 80 unseen flights | Old (regression residuals, M6 trained on v1) | New (physics-twin residuals, M6 trained on v2) |
+|---|---|---|
+| M5: single-fault flights detected | 31 of 35 | 34 of 35 |
+| M5: two-fault flights detected | 16 of 18 | 18 of 18 |
+| M5: false-alarm rate (healthy windows) | 0.06 % | 0.09 % |
+| M6: single engine fault named right | 12 % | 89 % |
+| M6: two faults, top answer is one of them | 31 % | 93 % |
+| M6: sensor fault named right | — (no class) | 72 % |
+
+The earlier 99.8 % (M6) was measured on easy version 1 data and does not hold on v2; the v2 numbers are the honest ones. Weak spot found: the M2 cleaning step removes the short dropouts and noise that sensor faults produce, so M5 catches only 2 of 10 sensor-fault flights. Sensor checks will move before cleaning. Details: [results/evaluation_v2.md](../m05_health_monitoring/results/evaluation_v2.md).

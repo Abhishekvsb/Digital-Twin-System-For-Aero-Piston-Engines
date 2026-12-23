@@ -47,8 +47,9 @@ PHASE_GROUP = {"warmup": "power change", "takeoff": "power change", "climb": "po
 class PhaseAwareMonitor(HealthMonitor):
     """HealthMonitor with alarm limits learned per flight-phase group."""
 
-    def fit(self, healthy_flights):
-        self.expected = ExpectedModel().fit(list(healthy_flights.values()))
+    def fit(self, healthy_flights, expected=None):
+        """expected: model with .residuals(df); default is the M2 regression fitted here."""
+        self.expected = expected or ExpectedModel().fit(list(healthy_flights.values()))
         feats = build_features(healthy_flights, self.expected, self.window, self.step)
         self.cols = [c for c in feature_columns(feats) if not c.endswith("_slope")]
         X = feats[self.cols]
