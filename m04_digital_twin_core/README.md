@@ -6,7 +6,7 @@ Keeps the virtual engine in step with the real one and estimates states that are
 |---|---|
 | **Input** | Clean data, physics model |
 | **Output** | Estimated engine state, residuals |
-| **Planned work** | Model-based residuals (done), Extended Kalman Filter state estimation (done), online health-parameter estimation, hybrid physics-ML correction |
+| **Planned work** | Model-based residuals (done), Extended Kalman Filter state estimation (done), online health-parameter estimation (done), hybrid physics-ML correction |
 | **Status** | 🟡 In progress |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
@@ -54,3 +54,23 @@ python ekf.py        # results/ekf.md and results/ekf.png
 | Compute time | about 70 µs per step |
 
 Found along the way: a stuck sensor misleads the filter until it is flagged (the hidden heat term learns the wrong value), and at 5 s steps the reading check rejects good readings in the climb, so the filter must run at 1 Hz or faster. Details and limitations: [results/ekf.md](results/ekf.md).
+
+---
+
+## Online Health-Parameter Estimation
+
+`health_estimation.py` estimates, during flight, how worn each part is, as a number with a ± band (1.00 = like this engine when healthy):
+
+| Factor | Part | Estimated from |
+|---|---|---|
+| h_turbo | turbocharger | fuel flow + EGT (least-squares fit every 60 s, then a Kalman filter) |
+| h_injector | fuel injection | fuel flow + EGT (same fit) |
+| h_cooling | radiator | CHT (thermal EKF with the factor as a state) |
+| h_friction | bearings / friction | oil temperature (same EKF) |
+| h_oil_pump | oil pump | oil pressure vs the healthy pump model |
+
+```bash
+python health_estimation.py      # results/health_estimation.md and .png
+```
+
+Result on synthetic flights (test engine deliberately different from the model): every fault moves its own factor to within a few hundredths of the true value at the end of the flight (turbo 0.79 vs 0.78, radiator 0.52 vs 0.52, oil pump 0.44 vs 0.43), and a 2–9 % change is enough to be sure. Known weak points: a clogged injector also pulls the turbo estimate down a little, the ± bands are too narrow because they ignore model error, friction is slow to settle, and spark plug health cannot be observed without a torque sensor. These factors are what M7 will extrapolate to predict remaining useful life. Details: [results/health_estimation.md](results/health_estimation.md).
