@@ -72,3 +72,26 @@ python evaluate_v2.py      # about 2 minutes; results/evaluation_v2.md
 | M6: sensor fault named right | — (no class) | 72 % |
 
 The earlier 99.8 % (M6) was measured on easy version 1 data and does not hold on v2; the v2 numbers are the honest ones. Weak spot found: the M2 cleaning step removes the short dropouts and noise that sensor faults produce, so M5 catches only 2 of 10 sensor-fault flights. Sensor checks will move before cleaning. Details: [results/evaluation_v2.md](../m05_health_monitoring/results/evaluation_v2.md).
+
+---
+
+## Per-Alarm Explanation (NFR-09)
+
+`explain.py` gives every fault alert its top contributing sensors, in two ways:
+
+1. **What is off:** each sensor's distance from what the physics twin expects, in its own units and as a share of its alarm limit, plus a note when the reading's scatter is unusual (a stuck sensor has almost none).
+2. **Why this fault:** occlusion attribution. One sensor at a time is replaced by healthy values, and the drop in the chosen fault's probability is that sensor's share.
+
+```bash
+cd m06_fault_diagnosis
+python explain.py        # about 2 minutes; results/explain.md
+```
+
+Example alert:
+
+```text
+ALERT t+02:57 | oil_leak (confidence 0.96) | oil pressure 1.04 bar below expected, 2.9x limit (100 %); ...
+ALERT t+03:35 | sensor:cht_stuck (confidence 0.93) | CHT 0.19 °C above expected, 0.0x limit, scatter 0.3x normal (100 %); ...
+```
+
+Checked against physics on unseen dataset v2 flights: the top contributor is a sensor that the fault must move in 98 % of alerts on average (turbo: 77 %, all others 99–100 %). Explaining one alert takes about 0.2 s, or 0.3 ms each when explained in batches. Details and limitations: [results/explain.md](results/explain.md).
