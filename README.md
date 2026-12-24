@@ -33,13 +33,13 @@
 
 | Module | Status | What exists now |
 |---|---|---|
-| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 70 unit tests run on every push |
+| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 73 unit tests run on every push |
 | M1 Data Acquisition | 🟡 In progress | CAN frame decoder, simulated engine CAN bus, on-board reader + ring buffer: 914/915 corrupted frames rejected, silent sensor flagged stale |
 | M2 Data Pipeline | 🟡 In progress | Synthetic data generator (7 faults), physics-driven generator v2, dataset v2 (200 flights, mixed and sensor faults), preprocessing, residual features, SQLite storage + flight replay (24 h at 10 Hz written in about 6 s) |
 | M3 Physics Engine Model | 🟡 In progress | Mean-value engine model (within 2 % of published Rotax 914 data), dynamics, thermal model, turbo limit matching published critical altitudes within ~400 m |
 | M4 Digital Twin Core | 🟡 In progress | Physics twin predicts every sensor (35/35 faults vs 26/35 before), Kalman filter (CHT error 0.07 °C), in-flight wear estimates for turbo, injector, radiator, friction and oil pump: each fault moves its own factor, found at 2–9 % wear (synthetic data) |
 | M5 Health Monitoring | 🟡 In progress | Anomaly detector + Engine Health Index with per-phase limits. On the harder 200-flight dataset with physics-twin residuals: 34/35 single-fault and 18/18 two-fault flights detected, 0.09 % false alarms; sensor faults only 2/10 (synthetic data) |
-| M6 Fault Diagnosis | 🟡 In progress | Random Forest on physics-twin residuals, 7 engine faults + 4 sensor faults: 89 % right on single faults (harder v2 data). Every alert explains itself (NFR-09): top contributing sensor matches physics in 98 % of alerts |
+| M6 Fault Diagnosis | 🟡 In progress | Random Forest on physics-twin residuals, 7 engine faults + 4 sensor faults: 89 % right on single faults (harder v2 data); every alert explains itself (NFR-09). F7 detonation from 40 kHz vibration: light knock alarmed in 85 % of seconds, no false alarms (simulated) |
 | M7 Prognostics / RUL | ⚪ Planned | — |
 | M8 Mission Reliability | ⚪ Planned | — |
 | M9 Telemetry | 🟡 In progress | Binary packets + compression (1.56 of 20 kbps), AES-256-GCM encryption, store-and-forward link simulator: no data lost through a 5-min dropout |

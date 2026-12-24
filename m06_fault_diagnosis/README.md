@@ -95,3 +95,23 @@ ALERT t+03:35 | sensor:cht_stuck (confidence 0.93) | CHT 0.19 °C above expected
 ```
 
 Checked against physics on unseen dataset v2 flights: the top contributor is a sensor that the fault must move in 98 % of alerts on average (turbo: 77 %, all others 99–100 %). Explaining one alert takes about 0.2 s, or 0.3 ms each when explained in batches. Details and limitations: [results/explain.md](results/explain.md).
+
+---
+
+## F7 Detonation (knock) from high-rate vibration
+
+Knock lasts about a millisecond per event, so the 1-minute features cannot see it. `detonation.py` simulates a 40 kHz knock sensor on the cylinder head: knock rings at the combustion chamber's resonance, about 7 kHz from Draper's formula for the 79.5 mm bore. It detects knock firing by firing, the way an engine control unit does: band-pass 5.5–8.5 kHz, knock intensity in a window just after top dead centre against a reference window before combustion, a limit at 3x the cylinder's healthy median, and an alarm when more than 2 % of the firings in one second knock.
+
+```bash
+cd m06_fault_diagnosis
+python detonation.py      # results/detonation.md and detonation.png
+```
+
+| Knock level (share of cycles) | Seconds with alarm | Same steps without the band-pass filter |
+|---|---|---|
+| none | 0 % | 0 % |
+| light (10 %) | 85 % | 0 % |
+| moderate (25 %) | 100 % | 100 % |
+| heavy (50 %) | 100 % | 100 % |
+
+It processes one second of signal in about 2 ms, and only the 1 Hz knock rate goes to the ground station. The first limit setting gave false alarms in 12 % of healthy seconds; it was re-tuned on separate runs and tested on fresh ones. The signals are simulated: the band and the limit must be set on a real engine on a test bench. Details: [results/detonation.md](results/detonation.md).
