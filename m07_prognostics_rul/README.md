@@ -6,7 +6,7 @@ Predicts the Remaining Useful Life of key engine components.
 |---|---|
 | **Input** | Health indicator history |
 | **Output** | RUL per component with confidence interval |
-| **Planned work** | Run-to-failure dataset (done), trend-extrapolation baseline, ML model with uncertainty bands, evaluation against NFR-05 |
+| **Planned work** | Run-to-failure dataset (done), trend-extrapolation baseline (done), ML model with uncertainty bands, evaluation against NFR-05 |
 | **Status** | 🟡 In progress |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
@@ -29,3 +29,22 @@ python degradation_dataset.py     # data/synthetic_v2/rul/ and results/degradati
 | First part to fail | turbo 39, injector 21, cooling 20, bearing 13, oil pump 7 |
 
 Spark plugs are left out: the twin cannot observe their health (no torque sensor), so they stay on scheduled replacement. A first version that included them had plugs end 75 of 100 engine lives, which hid every other part. Wear shapes and lives are assumptions, not fleet statistics. Details: [results/degradation_dataset.md](results/degradation_dataset.md).
+
+---
+
+## RUL Baseline: Trend Extrapolation
+
+`rul_baseline.py` fits a trend to each part's health history after every flight and extends it to the part's failure limit; the earliest crossing is the engine's remaining useful life. The trend model per part (straight line, straight line over the last 300 h, or parabola) is chosen on the 60 training engines and scored on the 40 test engines.
+
+```bash
+python rul_baseline.py      # results/rul_baseline.md and rul_baseline.png
+```
+
+| Point in engine life | Mean error | Within ±10 % of true RUL (NFR-05) | Right part named |
+|---|---|---|---|
+| 25 % | 322 h | 12 % | 40 % |
+| 50 % | 119 h | 35 % | 65 % |
+| 75 % | 71 h | 32 % | 75 % |
+| 90 % | 44 h | 22 % | 82 % |
+
+The error in hours shrinks as wear becomes visible, but only 26 % of predictions meet the ±10 % target: **NFR-05 is not met by this baseline.** Bearings are the hardest case, because nothing changes until a crack starts. This is the reference the ML model has to beat. Details: [results/rul_baseline.md](results/rul_baseline.md).
