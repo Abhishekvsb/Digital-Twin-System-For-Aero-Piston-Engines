@@ -6,7 +6,7 @@ Predicts the Remaining Useful Life of key engine components.
 |---|---|
 | **Input** | Health indicator history |
 | **Output** | RUL per component with confidence interval |
-| **Planned work** | Run-to-failure dataset (done), trend-extrapolation baseline (done), ML model with uncertainty bands (done), evaluation against NFR-05 |
+| **Planned work** | Run-to-failure dataset (done), trend-extrapolation baseline (done), ML model with uncertainty bands (done), evaluation against NFR-05 (done) |
 | **Status** | 🟡 In progress |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
@@ -67,3 +67,22 @@ python rul_ml.py        # results/rul_ml.md and rul_ml.png (about 1 minute)
 | True RUL inside the 10–90 % band | – | 78 % (target 80 %) |
 
 Uncalibrated, the band held the true value only 44 % of the time, because the models were overconfident; the conformal step fixed that, at the cost of a wide band (about 70 % of the prediction). The ML model helps mostly early in life; later it is no better than the trend on the ±10 % measure. NFR-05 is still not met. Details: [results/rul_ml.md](results/rul_ml.md).
+
+---
+
+## Evaluation
+
+`evaluate_rul.py` scores the trend baseline, the ML model and a hybrid (ML, switching to the trend in the last hours) on the 40 test engines with the standard prognostics metrics (Saxena et al., PHM 2008).
+
+```bash
+python evaluate_rul.py      # results/evaluate_rul.md and evaluate_rul.png (about 1 minute)
+```
+
+| On 40 unseen engines | Trend baseline | ML model | Hybrid |
+|---|---|---|---|
+| RMSE | 297 h | 149 h | 155 h |
+| Alpha-lambda (±20 %) at 25 % / 50 % / 75 % / 90 % of life | 25 / 52 / 57 / 38 % | 75 / 68 / 42 / 35 % | 75 / 68 / 42 / 42 % |
+| Prognostic horizon (median, ±10 % of life) | 423 h | 409 h | 387 h |
+| Within ±10 % of true RUL (NFR-05) | 26 % | 28 % | 28 % |
+
+The ML model halves the RMSE and is much better early in life; late in life the trend is as good or better. The hybrid gains too little to be worth it, so the ML model is the default. NFR-05 is **not met** and is not realistic as written: a few tens of hours late in life is already more than 10 %. The report suggests an absolute bound instead (within ±50 h in the last 300 h: 66 % for the ML model) and planning on the lower edge of the band, which promised too much life in only 11 % of predictions. Details: [results/evaluate_rul.md](results/evaluate_rul.md).
