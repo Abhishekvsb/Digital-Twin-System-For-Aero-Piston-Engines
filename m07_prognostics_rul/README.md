@@ -6,7 +6,7 @@ Predicts the Remaining Useful Life of key engine components.
 |---|---|
 | **Input** | Health indicator history |
 | **Output** | RUL per component with confidence interval |
-| **Planned work** | Run-to-failure dataset (done), trend-extrapolation baseline (done), ML model with uncertainty bands, evaluation against NFR-05 |
+| **Planned work** | Run-to-failure dataset (done), trend-extrapolation baseline (done), ML model with uncertainty bands (done), evaluation against NFR-05 |
 | **Status** | 🟡 In progress |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
@@ -48,3 +48,22 @@ python rul_baseline.py      # results/rul_baseline.md and rul_baseline.png
 | 90 % | 44 h | 22 % | 82 % |
 
 The error in hours shrinks as wear becomes visible, but only 26 % of predictions meet the ±10 % target: **NFR-05 is not met by this baseline.** Bearings are the hardest case, because nothing changes until a crack starts. This is the reference the ML model has to beat. Details: [results/rul_baseline.md](results/rul_baseline.md).
+
+---
+
+## RUL with Machine Learning and Uncertainty Bands
+
+`rul_ml.py` learns from the 60 training engines how health trends turn into remaining life. The features are the twin's health estimates per part (level, slopes over 100 h, 300 h and the whole history, curvature) and the trend baseline's time-to-limit. The model is gradient-boosted trees with quantile loss on log(RUL), giving a prediction and a 10–90 % band. The band is calibrated with a conformal step on held-out training engines.
+
+```bash
+python rul_ml.py        # results/rul_ml.md and rul_ml.png (about 1 minute)
+```
+
+| On 40 unseen engines | Trend baseline | ML model |
+|---|---|---|
+| Mean error | 139 h | 85 h |
+| Within ±10 % of true RUL (NFR-05) | 26 % | 29 % |
+| Within ±10 % at 25 % of life | 12 % | 40 % |
+| True RUL inside the 10–90 % band | – | 78 % (target 80 %) |
+
+Uncalibrated, the band held the true value only 44 % of the time, because the models were overconfident; the conformal step fixed that, at the cost of a wide band (about 70 % of the prediction). The ML model helps mostly early in life; later it is no better than the trend on the ±10 % measure. NFR-05 is still not met. Details: [results/rul_ml.md](results/rul_ml.md).
