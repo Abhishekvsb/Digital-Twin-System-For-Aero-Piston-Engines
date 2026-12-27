@@ -6,8 +6,8 @@ Estimates the probability of completing the mission and recommends an action (co
 |---|---|
 | **Input** | RUL, active faults, mission plan |
 | **Output** | Mission success probability, recommended action |
-| **Planned work** | Reliability Block Diagram and Monte Carlo mission success probability (done), decision support (continue, reduce power, return to base), scenario study |
-| **Status** | 🟡 In progress – mission success probability done |
+| **Planned work** | Reliability Block Diagram and Monte Carlo mission success probability (done), decision support (continue, reduce power, return to base) (done), scenario study |
+| **Status** | 🟡 In progress – mission success probability and decision support done |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
 
@@ -30,3 +30,26 @@ python mission_reliability.py     # results/mission_reliability.md and .png (abo
 | Spark plug fault (one ignition circuit left) | 99.4 % |
 
 The wear-out block was checked against the M7 test engines: when it said "P(lasts another 100 h) = 90–95 %", 89 % really did (Brier score 0.022). The fault and random failure rates are assumptions (no public Rotax 914 data), so the absolute numbers set a scale; the ranking and the effect of power are more trustworthy. Details: [results/mission_reliability.md](results/mission_reliability.md).
+
+---
+
+## Decision Support
+
+`decision.py` compares four options at any moment of a mission: **continue**, **reduce power** (transit and loiter capped at 55 %), **return to base**, and **return at low power**. For each option the calibrated M3 engine model, with the twin's current health factors, checks every leg: can the engine still give the power at that altitude (a worn turbo may not), and what are the steady cylinder head and oil temperatures with the current radiator health (against the Rotax 914 limits of 135 °C and 130 °C)? The reliability model above then gives the chance of a safe landing. The recommendation maximises expected value: loiter hours still flown, minus the aircraft's value (300 loiter hours, an assumption) times the chance of losing it.
+
+```bash
+python decision.py      # results/decision.md and decision.png (a few seconds)
+```
+
+6 h into a 20 h mission, 2 h from base:
+
+| Situation | Recommendation | Why |
+|---|---|---|
+| Healthy engine | Continue | 99.9 % chance of a safe landing |
+| Radiator at 45 % (cooling fault) | Return at low power | continuing overheats (CHT 148 °C): 5.6 % vs 99.1 % |
+| Oil leak | Return at low power | 84.7 % if continuing vs 98.3 % |
+| Turbo at 75 % | Reduce power | cannot give 75 % power at 4,500 m; 90.1 % vs 99.7 % |
+| About 12 h of engine life left | Reduce power | 96.5 % vs 99.0 % |
+| One ignition circuit lost | Continue | 99.7 % |
+
+The rates and the aircraft value are assumptions, so the method matters more than the exact thresholds. Details and a decision map over remaining life and radiator health: [results/decision.md](results/decision.md).

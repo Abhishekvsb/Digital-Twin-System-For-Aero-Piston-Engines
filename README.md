@@ -33,7 +33,7 @@
 
 | Module | Status | What exists now |
 |---|---|---|
-| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 88 unit tests run on every push |
+| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 91 unit tests run on every push |
 | M1 Data Acquisition | 🟡 In progress | CAN frame decoder, simulated engine CAN bus, on-board reader + ring buffer: 914/915 corrupted frames rejected, silent sensor flagged stale |
 | M2 Data Pipeline | 🟡 In progress | Synthetic data generator (7 faults), physics-driven generator v2, dataset v2 (200 flights, mixed and sensor faults), preprocessing, residual features, SQLite storage + flight replay (24 h at 10 Hz written in about 6 s) |
 | M3 Physics Engine Model | 🟡 In progress | Mean-value engine model (within 2 % of published Rotax 914 data), dynamics, thermal model, turbo limit matching published critical altitudes within ~400 m |
@@ -41,7 +41,7 @@
 | M5 Health Monitoring | 🟡 In progress | Anomaly detector + Engine Health Index with per-phase limits. On the harder 200-flight dataset with physics-twin residuals: 34/35 single-fault and 18/18 two-fault flights detected, 0.09 % false alarms; sensor faults only 2/10 (synthetic data) |
 | M6 Fault Diagnosis | 🟡 In progress | Random Forest on physics-twin residuals, 7 engine faults + 4 sensor faults: 89 % right on single faults (harder v2 data); every alert explains itself (NFR-09). F7 detonation from 40 kHz vibration: light knock alarmed in 85 % of seconds, no false alarms (simulated) |
 | M7 Prognostics / RUL | ✅ Done | Run-to-failure dataset, trend baseline, ML model with calibrated bands, evaluation: RMSE 149 h (trend 297 h), prognostic horizon about 400 h; NFR-05 (±10 %) not met, 28 % ([evaluation](m07_prognostics_rul/results/evaluate_rul.md)) |
-| M8 Mission Reliability | 🟡 In progress | Mission success probability (Reliability Block Diagram + Monte Carlo): 20 h mission 99.8 % healthy, 75 % with 15 h of life left, 78–85 % with an oil leak or cooling fault; wear-out probabilities checked against M7 test engines (Brier 0.022). Failure rates are assumptions |
+| M8 Mission Reliability | 🟡 In progress | Mission success probability (Reliability Block Diagram + Monte Carlo) and decision support: the engine model checks power and temperatures with the current health, then continue / reduce power / return to base by expected value (healthy: continue; radiator at 45 %: return at low power; turbo at 75 %: reduce power). Failure rates are assumptions |
 | M9 Telemetry | 🟡 In progress | Binary packets + compression (1.56 of 20 kbps), AES-256-GCM encryption, store-and-forward link simulator: no data lost through a 5-min dropout |
 | M10 GCS Dashboard | ⚪ Planned | — |
 
