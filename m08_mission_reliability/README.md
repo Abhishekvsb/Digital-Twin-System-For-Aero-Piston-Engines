@@ -6,8 +6,8 @@ Estimates the probability of completing the mission and recommends an action (co
 |---|---|
 | **Input** | RUL, active faults, mission plan |
 | **Output** | Mission success probability, recommended action |
-| **Planned work** | Reliability Block Diagram and Monte Carlo mission success probability (done), decision support (continue, reduce power, return to base) (done), scenario study |
-| **Status** | 🟡 In progress – mission success probability and decision support done |
+| **Planned work** | Reliability Block Diagram and Monte Carlo mission success probability (done), decision support (continue, reduce power, return to base) (done), scenario study (done) |
+| **Status** | ✅ Done |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
 
@@ -53,3 +53,22 @@ python decision.py      # results/decision.md and decision.png (a few seconds)
 | One ignition circuit lost | Continue | 99.7 % |
 
 The rates and the aircraft value are assumptions, so the method matters more than the exact thresholds. Details and a decision map over remaining life and radiator health: [results/decision.md](results/decision.md).
+
+---
+
+## Scenario Study
+
+`scenario_study.py` asks whether the decision support pays off. 1,000 simulated missions reach the decision point with a hidden true engine state (60 % healthy, 10 % worn, 25 % a real fault, 5 % a sensor fault mistaken for an engine fault). The twin sees only estimates, with the errors measured in M4, M6 and M7, and the true failure rates differ from the twin's by a factor of 0.5–2. Every policy's choice is scored against the true state.
+
+```bash
+python scenario_study.py      # results/scenario_study.md and .png (about 10 seconds)
+```
+
+| Policy | Aircraft lost per 1,000 missions | Loiter hours delivered | Aborts not needed |
+|---|---|---|---|
+| Always continue (no twin) | 46.8 | 95 % | – |
+| Abort on any alert | 24.1 | 58 % | 42 % |
+| **Twin decision** | **6.4** | **81 %** | 20 % |
+| Oracle (knows the truth) | 4.5 | 85 % | 0 % |
+
+The twin cuts losses by about 7 times compared with ignoring it and keeps far more of the mission than a cautious abort rule, close to what perfect knowledge would allow. It is weakest on spark plug faults (whether 75 % power is still reachable at altitude lies within the estimate's error) and on sensor false alarms, which it believes. The fleet is enriched with problems, so the absolute numbers are high; the comparison is the result. Details: [results/scenario_study.md](results/scenario_study.md).
