@@ -29,3 +29,6 @@ data/processed/
 
 # Generated datasets (rebuild with the scripts)
 data/synthetic_v2/
+
+# Trained models cached by integration/pipeline.py
+integration/.cache/

@@ -29,11 +29,11 @@
 
 ## 📊 Project Status
 
-**Last updated:** 28 Dec 2026 · **Current phase:** Phase 5 – Mission reliability done; end-to-end integration next
+**Last updated:** 28 Dec 2026 · **Current phase:** Phase 6 – Integration done; dashboard and 24 h test next
 
 | Module | Status | What exists now |
 |---|---|---|
-| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 93 unit tests run on every push |
+| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 95 unit tests run on every push |
 | M1 Data Acquisition | 🟡 In progress | CAN frame decoder, simulated engine CAN bus, on-board reader + ring buffer: 914/915 corrupted frames rejected, silent sensor flagged stale |
 | M2 Data Pipeline | 🟡 In progress | Synthetic data generator (7 faults), physics-driven generator v2, dataset v2 (200 flights, mixed and sensor faults), preprocessing, residual features, SQLite storage + flight replay (24 h at 10 Hz written in about 6 s) |
 | M3 Physics Engine Model | 🟡 In progress | Mean-value engine model (within 2 % of published Rotax 914 data), dynamics, thermal model, turbo limit matching published critical altitudes within ~400 m |
@@ -44,6 +44,7 @@
 | M8 Mission Reliability | ✅ Done | Mission success probability (Reliability Block Diagram + Monte Carlo) and decision support (continue / reduce power / return to base). Over 1,000 simulated missions the twin's decisions lose 6.4 aircraft per 1,000 vs 46.8 ignoring it and 24.1 with an abort-on-any-alert rule, keeping 81 % of the mission ([study](m08_mission_reliability/results/scenario_study.md)). Failure rates are assumptions |
 | M9 Telemetry | 🟡 In progress | Binary packets + compression (1.56 of 20 kbps), AES-256-GCM encryption, store-and-forward link simulator: no data lost through a 5-min dropout |
 | M10 GCS Dashboard | ⚪ Planned | — |
+| End-to-end integration | ✅ Done | One flight through every module, each using only the previous module's output: CAN bus → encrypted link → storage → twin → detection → diagnosis → remaining life → advice. Running it end to end showed a slow radiator failure hidden from M5 by the thermostat for over 2 h; the twin's health factor now raises the alarm 99 min earlier ([results](integration/results/pipeline.md)) |
 
 Every module folder has its own README with details, results and limitations. Earlier summary: [Phase 2 progress report](docs/progress_report_phase2.md).
 
@@ -51,6 +52,11 @@ Every module folder has its own README with details, results and limitations. Ea
 
 | When | Work |
 |---|---|
+| 29 Dec | M10 ground station dashboard: live data server and browser view with charts |
+| 30 Dec | M10 alerts, mission view and live demo · 24-hour simulated mission test (latency, data rate, continuous running) |
+| 31 Dec | Final report: results against every requirement · user guide · v1.0 |
+
+---|---|
 | 15–18 Dec | M1 CAN data acquisition · M6 fault classifier · M5 phase-aware alarm limits · M9 telemetry packets and encryption · M3 physics engine model · unit tests + CI |
 | 19–21 Dec | M3 engine dynamics and thermal model · physics-based data generator (mixed faults) · data storage and replay |
 | 22–24 Dec | M4 Digital Twin core (Kalman filter, online health estimation) · re-test M5/M6 on harder data · detonation fault (F7) |
@@ -168,6 +174,7 @@ python m03_physics_model/calibrate.py             # calibrate the physics engine
 python m02_data_pipeline/generator_v2.py --plot   # simulate a flight with the physics model
 python m04_digital_twin_core/residuals.py         # digital twin vs the regression baseline
 python m04_digital_twin_core/ekf.py               # Kalman filter study
+python integration/pipeline.py                    # one flight through all modules (about 1.5 min the first time)
 ```
 
 Requires Python 3.10 or newer. Each script writes its results (Markdown + plots) into the module's `results/` folder.
@@ -186,10 +193,11 @@ Digital-Twin-System-For-Aero-Piston-Engines/
 ├── m04_digital_twin_core/    # residuals, Kalman filter, health-factor estimation
 ├── m05_health_monitoring/    # anomaly detection, engine health index
 ├── m06_fault_diagnosis/      # fault classifier
-├── m07_prognostics_rul/      # remaining useful life (planned)
-├── m08_mission_reliability/  # mission success probability (planned)
+├── m07_prognostics_rul/      # run-to-failure data, remaining useful life, evaluation
+├── m08_mission_reliability/  # mission success probability, decision support, scenario study
 ├── m09_telemetry/            # binary packets, compression, encryption, link simulator
 ├── m10_gcs_dashboard/        # ground station dashboard (planned)
+├── integration/              # end-to-end pipeline through all modules
 ├── tests/                    # unit tests, run on every push by GitHub Actions
 ├── requirements.txt
 └── README.md
