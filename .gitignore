@@ -32,3 +32,6 @@ data/synthetic_v2/
 
 # Trained models cached by integration/pipeline.py
 integration/.cache/
+
+# Dashboard alert logs
+m10_gcs_dashboard/results/*.sqlite

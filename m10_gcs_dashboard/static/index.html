@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Engine Digital Twin – Ground Station</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 24px; background: #f7f8fa; color: #1a202c; }
+  pre { background: #fff; border: 1px solid #e2e8f0; padding: 12px; border-radius: 6px; }
+  #events li { margin: 2px 0; }
+</style>
+</head>
+<body>
+<h1>Engine Digital Twin – Ground Station</h1>
+<p>Raw live view of the server's stream (the full operator display replaces this page).</p>
+<h3>Events</h3>
+<ul id="events"></ul>
+<h3>State</h3>
+<pre id="state">connecting…</pre>
+<script>
+  const es = new EventSource("/stream");
+  es.addEventListener("state", m => { document.getElementById("state").textContent = JSON.stringify(JSON.parse(m.data), null, 2); });
+  es.addEventListener("event", m => {
+    const e = JSON.parse(m.data), li = document.createElement("li");
+    li.textContent = `${(e.time_s / 60).toFixed(0)} min  [${e.level}]  ${e.text}`;
+    document.getElementById("events").appendChild(li);
+  });
+</script>
+</body>
+</html>
