@@ -2,28 +2,82 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engine Digital Twin – Ground Station</title>
-<style>
-  body { font: 14px system-ui, sans-serif; margin: 24px; background: #f7f8fa; color: #1a202c; }
-  pre { background: #fff; border: 1px solid #e2e8f0; padding: 12px; border-radius: 6px; }
-  #events li { margin: 2px 0; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>Engine Digital Twin – Ground Station</h1>
-<p>Raw live view of the server's stream (the full operator display replaces this page).</p>
-<h3>Events</h3>
-<ul id="events"></ul>
-<h3>State</h3>
-<pre id="state">connecting…</pre>
-<script>
-  const es = new EventSource("/stream");
-  es.addEventListener("state", m => { document.getElementById("state").textContent = JSON.stringify(JSON.parse(m.data), null, 2); });
-  es.addEventListener("event", m => {
-    const e = JSON.parse(m.data), li = document.createElement("li");
-    li.textContent = `${(e.time_s / 60).toFixed(0)} min  [${e.level}]  ${e.text}`;
-    document.getElementById("events").appendChild(li);
-  });
-</script>
+<header>
+  <div class="title">Engine Digital Twin <span class="sub">Ground Station</span></div>
+  <div class="flight">
+    <span id="flight">–</span>
+    <span class="pill" id="phase">–</span>
+    <span>Alt <b id="alt">–</b> m</span>
+    <span>IAS <b id="ias">–</b> m/s</span>
+    <span>T+ <b id="clock">–</b></span>
+  </div>
+  <div class="controls">
+    <button data-speed="10">10×</button><button data-speed="60">60×</button><button data-speed="300">300×</button>
+    <button id="pause">Pause</button>
+    <span id="conn" class="conn off">offline</span>
+  </div>
+</header>
+
+<main>
+  <section class="card health">
+    <h2>Engine health</h2>
+    <div class="hi-wrap">
+      <div class="hi" id="hi">–</div>
+      <div class="hi-label">Health Index<br><span id="hi-state">–</span></div>
+    </div>
+    <div class="top">Main deviation: <b id="top">–</b></div>
+    <canvas id="hi-chart" height="120"></canvas>
+  </section>
+
+  <section class="card advice" id="advice-card">
+    <h2>Advice</h2>
+    <div class="advice-best" id="advice">–</div>
+    <div class="advice-why" id="why">–</div>
+    <table class="options" id="options"></table>
+  </section>
+
+  <section class="card fault">
+    <h2>Diagnosis and remaining life</h2>
+    <div class="row"><span>Fault</span><b id="fault">none</b></div>
+    <div class="row"><span>Confidence</span><b id="conf">–</b></div>
+    <div class="row"><span>Found by</span><b id="source">–</b></div>
+    <div class="rul">
+      <div class="row"><span>Remaining useful life</span><b id="rul">–</b></div>
+      <div class="rul-bar"><div id="rul-band"></div><div id="rul-mid"></div></div>
+      <div class="rul-axis"><span>0 h</span><span id="rul-max">1500 h</span></div>
+    </div>
+  </section>
+
+  <section class="card sensors">
+    <h2>Engine parameters</h2>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="card factors">
+    <h2>Twin health factors <span class="hint">1.00 = as new</span></h2>
+    <div id="factors"></div>
+  </section>
+
+  <section class="card charts">
+    <h2>Trends <span class="hint">last 30 min of flight</span></h2>
+    <div class="chart-grid">
+      <div><div class="chart-title">CHT (°C)</div><canvas id="c-cht" height="110"></canvas></div>
+      <div><div class="chart-title">Oil temperature (°C)</div><canvas id="c-oil" height="110"></canvas></div>
+      <div><div class="chart-title">EGT (°C)</div><canvas id="c-egt" height="110"></canvas></div>
+      <div><div class="chart-title">Oil pressure (bar)</div><canvas id="c-oilp" height="110"></canvas></div>
+    </div>
+  </section>
+
+  <section class="card events">
+    <h2>Events</h2>
+    <ul id="events"></ul>
+  </section>
+</main>
+<script src="app.js"></script>
 </body>
 </html>

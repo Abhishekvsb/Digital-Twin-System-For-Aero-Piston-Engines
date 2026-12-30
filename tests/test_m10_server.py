@@ -86,3 +86,20 @@ def test_http_endpoints_and_stream():
     finally:
         dash.stop.set()
         httpd.shutdown()
+
+
+def test_display_files_are_served():
+    tl = _timeline()
+    dash = srv.Dashboard(tl, srv.FlightClock(speed=1), push_s=0.1)
+    httpd = srv.serve(dash, 0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    try:
+        page = urllib.request.urlopen(base + "/").read().decode()
+        assert "app.js" in page and "style.css" in page
+        for f, ctype in (("app.js", "javascript"), ("style.css", "css")):
+            r = urllib.request.urlopen(base + "/" + f)
+            assert ctype in r.headers["Content-Type"] and len(r.read()) > 1000
+    finally:
+        dash.stop.set()
+        httpd.shutdown()
