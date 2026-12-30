@@ -11,7 +11,7 @@ Endpoints
   GET  /api/history?signal=cht_c&signal=egt_c&minutes=30
                             recent values for charts (1 sample per 5 s)
   GET  /api/events          alarms, fault diagnosis and advice so far
-  GET  /stream              Server-Sent Events: one 'state' message per second,
+  GET  /stream              Server-Sent Events: a 'state' message every 0.25 s,
                             plus an 'event' message the moment an alert happens
   GET  /api/mission         flight phases as flown and where each event happened
   POST /api/control         {"speed": 60} or {"pause": true} for replays
@@ -212,7 +212,7 @@ class AlertLog:
 class Dashboard:
     """Shared state for all HTTP handlers."""
 
-    def __init__(self, timeline, clock, log=None, push_s=1.0):
+    def __init__(self, timeline, clock, log=None, push_s=0.25):
         self.tl, self.clock, self.log, self.push_s = timeline, clock, log or AlertLog(), push_s
         self.stop = threading.Event()
 

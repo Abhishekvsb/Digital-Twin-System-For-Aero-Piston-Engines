@@ -7,7 +7,7 @@ Thermodynamic and mechanical model of the engine: combustion, turbocharger, cool
 | **Input** | Throttle, altitude, outside air temperature |
 | **Output** | Expected engine states |
 | **Planned work** | Steady-state mean-value model (done), engine dynamics (done), thermal model (done), altitude study (done), validation on real data |
-| **Status** | 🟡 In progress – steady-state, dynamics, thermal model and altitude study done |
+| **Status** | ✅ Done for this project. Not done: validation on real engine data (none available; checked against published Rotax 914 figures only) |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
 

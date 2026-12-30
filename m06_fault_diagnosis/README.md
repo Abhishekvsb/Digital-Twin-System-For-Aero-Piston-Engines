@@ -7,7 +7,7 @@ Identifies which fault (F1–F8) is happening and explains why.
 | **Input** | Anomaly window, features |
 | **Output** | Fault class, confidence, top contributing parameters |
 | **Planned work** | Random Forest classifier (done), per-alarm explanation, comparison with XGBoost / CNN-LSTM, re-test on harder physics-based data |
-| **Status** | 🟡 In progress – baseline classifier done |
+| **Status** | ✅ Done (Random Forest, per-alarm explanation, re-test on physics-based data, detonation). Not done: comparison with XGBoost / CNN-LSTM |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
 

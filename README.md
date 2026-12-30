@@ -29,22 +29,22 @@
 
 ## 📊 Project Status
 
-**Last updated:** 30 Dec 2026 · **Current phase:** Phase 6 – Dashboard done; 24 h simulated mission test next
+**Last updated:** 30 Dec 2026 · **Current phase:** Phase 6 – Dashboard and 24 h test done; final report next
 
 | Module | Status | What exists now |
 |---|---|---|
-| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 99 unit tests run on every push |
-| M1 Data Acquisition | 🟡 In progress | CAN frame decoder, simulated engine CAN bus, on-board reader + ring buffer: 914/915 corrupted frames rejected, silent sensor flagged stale |
-| M2 Data Pipeline | 🟡 In progress | Synthetic data generator (7 faults), physics-driven generator v2, dataset v2 (200 flights, mixed and sensor faults), preprocessing, residual features, SQLite storage + flight replay (24 h at 10 Hz written in about 6 s) |
-| M3 Physics Engine Model | 🟡 In progress | Mean-value engine model (within 2 % of published Rotax 914 data), dynamics, thermal model, turbo limit matching published critical altitudes within ~400 m |
-| M4 Digital Twin Core | 🟡 In progress | Physics twin predicts every sensor (35/35 faults vs 26/35 before), Kalman filter (CHT error 0.07 °C), in-flight wear estimates for turbo, injector, radiator, friction and oil pump: each fault moves its own factor, found at 2–9 % wear (synthetic data) |
-| M5 Health Monitoring | 🟡 In progress | Anomaly detector + Engine Health Index with per-phase limits. On the harder 200-flight dataset with physics-twin residuals: 34/35 single-fault and 18/18 two-fault flights detected, 0.09 % false alarms; sensor faults only 2/10 (synthetic data) |
-| M6 Fault Diagnosis | 🟡 In progress | Random Forest on physics-twin residuals, 7 engine faults + 4 sensor faults: 89 % right on single faults (harder v2 data); every alert explains itself (NFR-09). F7 detonation from 40 kHz vibration: light knock alarmed in 85 % of seconds, no false alarms (simulated) |
+| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 101 unit tests run on every push |
+| M1 Data Acquisition | ✅ Done | CAN frame decoder, simulated engine CAN bus, on-board reader + ring buffer: 914/915 corrupted frames rejected, silent sensor flagged stale; 4.3 million frames handled in the 24 h test. Not done: real CAN interface and 1 kHz vibration channel (need hardware) |
+| M2 Data Pipeline | ✅ Done | Synthetic data generator (7 faults), physics-driven generator v2, dataset v2 (200 flights, mixed and sensor faults), preprocessing, residual features, SQLite storage + flight replay (24 h at 10 Hz written in about 6 s) |
+| M3 Physics Engine Model | ✅ Done | Mean-value engine model (within 2 % of published Rotax 914 data), dynamics, thermal model, turbo limit matching published critical altitudes within ~400 m. Not validated on a real engine (no data available) |
+| M4 Digital Twin Core | ✅ Done | Physics twin predicts every sensor (35/35 faults vs 26/35 before), Kalman filter (CHT error 0.07 °C), in-flight wear estimates for turbo, injector, radiator, friction and oil pump (found at 2–9 % wear). Open issue: its health-factor alarm gave one false turbo alarm in the 24 h test |
+| M5 Health Monitoring | ✅ Done | Anomaly detector + Engine Health Index with per-phase limits on physics-twin residuals: 34/35 single-fault and 18/18 two-fault flights detected, 0.09 % false alarms, none in 20 healthy hours of the 24 h test. Known gap: sensor faults only 2/10 |
+| M6 Fault Diagnosis | ✅ Done | Random Forest on physics-twin residuals, 7 engine faults + 4 sensor faults: 89 % right on single faults; every alert explains itself (NFR-09); F7 detonation from 40 kHz vibration: light knock alarmed in 85 % of seconds, no false alarms (simulated). Not done: XGBoost / CNN-LSTM comparison |
 | M7 Prognostics / RUL | ✅ Done | Run-to-failure dataset, trend baseline, ML model with calibrated bands, evaluation: RMSE 149 h (trend 297 h), prognostic horizon about 400 h; NFR-05 (±10 %) not met, 28 % ([evaluation](m07_prognostics_rul/results/evaluate_rul.md)) |
 | M8 Mission Reliability | ✅ Done | Mission success probability (Reliability Block Diagram + Monte Carlo) and decision support (continue / reduce power / return to base). Over 1,000 simulated missions the twin's decisions lose 6.4 aircraft per 1,000 vs 46.8 ignoring it and 24.1 with an abort-on-any-alert rule, keeping 81 % of the mission ([study](m08_mission_reliability/results/scenario_study.md)). Failure rates are assumptions |
-| M9 Telemetry | 🟡 In progress | Binary packets + compression (1.56 of 20 kbps), AES-256-GCM encryption, store-and-forward link simulator: no data lost through a 5-min dropout |
+| M9 Telemetry | ✅ Done | Binary packets + compression, AES-256-GCM, store-and-forward link: no data lost through a 5-min dropout; 1.1 of 20 kbps and every tampered packet rejected in the 24 h test. Not done: MAVLink wrapping and real radio tests (need hardware) |
 | M10 GCS Dashboard | ✅ Done | Live operator display (Server-Sent Events, alerts on screen within 1 s): Health Index, advice with every option, fault and RUL band, parameters against Rotax 914 limits, health factors, trends, mission timeline, alert banner with acknowledge and sound, SQLite alert log. `demo.py` runs the whole system live ([module](m10_gcs_dashboard/README.md)) |
-| End-to-end integration | ✅ Done | One flight through every module, each using only the previous module's output: CAN bus → encrypted link → storage → twin → detection → diagnosis → remaining life → advice. Running it end to end showed a slow radiator failure hidden from M5 by the thermostat for over 2 h; the twin's health factor now raises the alarm 99 min earlier ([results](integration/results/pipeline.md)) |
+| End-to-end integration | ✅ Done | Pipeline through every module, each using only the previous module's output ([results](integration/results/pipeline.md)), and a 24 h software-in-the-loop mission: alerts at the ground station in 0.5 s (99 % within 1.5 s), 1.1 kbps, no failure, memory flat; on-board cycle 36 ms median but 121 ms at the 99th percentile ([results](integration/results/sil_24h.md)) |
 
 Every module folder has its own README with details, results and limitations. Earlier summary: [Phase 2 progress report](docs/progress_report_phase2.md).
 

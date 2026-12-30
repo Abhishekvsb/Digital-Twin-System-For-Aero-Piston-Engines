@@ -7,7 +7,7 @@ Secure, low-bandwidth link between the UAV and the Ground Control Station.
 | **Input** | Health packets, commands |
 | **Output** | Encrypted, compressed link data |
 | **Planned work** | Binary health packets + compression (done), AES-256-GCM encryption (done), link simulator with dropouts and store-and-forward (done), MAVLink wrapping, real radio tests |
-| **Status** | 🟡 In progress – packets, encryption and link simulator done |
+| **Status** | ✅ Done for this project (simulated link). Not done: MAVLink wrapping and real radio tests, which need hardware |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
 

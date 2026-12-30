@@ -7,7 +7,7 @@ Keeps the virtual engine in step with the real one and estimates states that are
 | **Input** | Clean data, physics model |
 | **Output** | Estimated engine state, residuals |
 | **Planned work** | Model-based residuals (done), Extended Kalman Filter state estimation (done), online health-parameter estimation (done), hybrid physics-ML correction |
-| **Status** | 🟡 In progress |
+| **Status** | ✅ Done. Not done: hybrid physics-ML correction (the physics twin plus health factors was enough on the simulated data) |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
 

@@ -23,7 +23,7 @@ See [docs/architecture.md](../docs/architecture.md) for how this module connects
 | `GET /api/state` | everything the operator sees now: sensors, limits exceeded, Health Index, health factors, fault, RUL band, advice |
 | `GET /api/history?signal=cht_c&minutes=30` | recent values for the charts |
 | `GET /api/events`, `GET /api/log` | alerts so far; the SQLite alert log (FR-13) |
-| `GET /stream` | live feed: a state update every second, each alert the moment it happens |
+| `GET /stream` | live feed: a state update every 0.25 s (was 1 s; changed after the 24 h test), each alert with it |
 | `POST /api/control` | replay speed, pause, jump |
 
 The data comes from the end-to-end pipeline: the server runs a flight through all modules, then replays the results on a flight clock as if they arrived live.

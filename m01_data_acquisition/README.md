@@ -7,7 +7,7 @@ Reads engine sensors and ECU data on board the UAV, timestamps them and buffers 
 | **Input** | Sensor signals, ECU CAN frames |
 | **Output** | Timestamped raw samples |
 | **Planned work** | CAN frame definitions (done), simulated ECU bus (done), CAN reader + ring buffer (done), real CAN interface (SocketCAN), 1 kHz vibration channel |
-| **Status** | 🟡 In progress |
+| **Status** | ✅ Done for this project (simulated bus). Not done: real CAN interface (SocketCAN) and 1 kHz vibration channel, which need hardware |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
 

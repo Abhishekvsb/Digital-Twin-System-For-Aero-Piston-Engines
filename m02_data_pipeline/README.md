@@ -7,7 +7,7 @@ Cleans, resamples and normalises the time-series data, extracts features and sto
 | **Input** | Raw samples |
 | **Output** | Clean time series, feature vectors |
 | **Planned work** | Synthetic data generator (done), physics-driven generator v2 (done), dataset v2 with mixed and sensor faults (done), preprocessing (done), feature extraction (done), storage + replay (done) |
-| **Status** | 🟡 In progress |
+| **Status** | ✅ Done |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
 

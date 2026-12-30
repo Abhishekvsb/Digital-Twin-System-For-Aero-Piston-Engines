@@ -7,7 +7,7 @@ Calculates the engine Health Index and flags abnormal behaviour in real time.
 | **Input** | Residuals, features |
 | **Output** | Health Index (0–100), anomaly flags |
 | **Planned work** | Autoencoder, Isolation Forest, LSTM residual model |
-| **Status** | 🟡 In progress – baseline detector and phase-aware limits done |
+| **Status** | ✅ Done. Built instead of the planned list: robust Mahalanobis detector with phase-aware limits and physics-twin residuals; Isolation Forest compared. Not done: autoencoder / LSTM. Known gap: sensor faults only 2/10 detected |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
 

@@ -66,7 +66,7 @@ def main():
     tl = srv.timeline_from_pipeline(a.fault, a.seed)
     print(f"  done in {time.perf_counter() - t0:.0f} s: {tl.duration_s / 3600:.1f} h flight, {len(tl.events)} events")
     speed = 2000.0 if a.check else a.speed
-    dash = srv.Dashboard(tl, srv.FlightClock(speed), srv.AlertLog(), push_s=0.25 if a.check else 1.0)
+    dash = srv.Dashboard(tl, srv.FlightClock(speed), srv.AlertLog(), push_s=0.25)
     httpd = srv.serve(dash, a.port)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     base = f"http://localhost:{a.port}"
