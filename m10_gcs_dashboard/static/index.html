@@ -23,7 +23,18 @@
   </div>
 </header>
 
+<div id="banner" class="banner hidden">
+  <span id="banner-text"></span>
+  <button id="ack">Acknowledge</button>
+  <button id="sound">Sound on</button>
+</div>
+
 <main>
+  <section class="card mission">
+    <h2>Mission <span class="hint">phases as flown · ▲ alerts · current position</span></h2>
+    <canvas id="mission" height="64"></canvas>
+  </section>
+
   <section class="card health">
     <h2>Engine health</h2>
     <div class="hi-wrap">

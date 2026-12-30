@@ -29,11 +29,11 @@
 
 ## 📊 Project Status
 
-**Last updated:** 30 Dec 2026 · **Current phase:** Phase 6 – Ground station dashboard
+**Last updated:** 30 Dec 2026 · **Current phase:** Phase 6 – Dashboard done; 24 h simulated mission test next
 
 | Module | Status | What exists now |
 |---|---|---|
-| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 98 unit tests run on every push |
+| Requirements & architecture | ✅ Done | [Requirements](docs/requirements.md), [architecture](docs/architecture.md) · 99 unit tests run on every push |
 | M1 Data Acquisition | 🟡 In progress | CAN frame decoder, simulated engine CAN bus, on-board reader + ring buffer: 914/915 corrupted frames rejected, silent sensor flagged stale |
 | M2 Data Pipeline | 🟡 In progress | Synthetic data generator (7 faults), physics-driven generator v2, dataset v2 (200 flights, mixed and sensor faults), preprocessing, residual features, SQLite storage + flight replay (24 h at 10 Hz written in about 6 s) |
 | M3 Physics Engine Model | 🟡 In progress | Mean-value engine model (within 2 % of published Rotax 914 data), dynamics, thermal model, turbo limit matching published critical altitudes within ~400 m |
@@ -43,7 +43,7 @@
 | M7 Prognostics / RUL | ✅ Done | Run-to-failure dataset, trend baseline, ML model with calibrated bands, evaluation: RMSE 149 h (trend 297 h), prognostic horizon about 400 h; NFR-05 (±10 %) not met, 28 % ([evaluation](m07_prognostics_rul/results/evaluate_rul.md)) |
 | M8 Mission Reliability | ✅ Done | Mission success probability (Reliability Block Diagram + Monte Carlo) and decision support (continue / reduce power / return to base). Over 1,000 simulated missions the twin's decisions lose 6.4 aircraft per 1,000 vs 46.8 ignoring it and 24.1 with an abort-on-any-alert rule, keeping 81 % of the mission ([study](m08_mission_reliability/results/scenario_study.md)). Failure rates are assumptions |
 | M9 Telemetry | 🟡 In progress | Binary packets + compression (1.56 of 20 kbps), AES-256-GCM encryption, store-and-forward link simulator: no data lost through a 5-min dropout |
-| M10 GCS Dashboard | 🟡 In progress | Dashboard server (Server-Sent Events, alerts on screen within 1 s) and operator display: Health Index, advice with every option, fault and RUL band, live parameters against Rotax 914 limits, twin health factors, trends and events; no internet or libraries needed ([screenshot](m10_gcs_dashboard/README.md#operator-display)) |
+| M10 GCS Dashboard | ✅ Done | Live operator display (Server-Sent Events, alerts on screen within 1 s): Health Index, advice with every option, fault and RUL band, parameters against Rotax 914 limits, health factors, trends, mission timeline, alert banner with acknowledge and sound, SQLite alert log. `demo.py` runs the whole system live ([module](m10_gcs_dashboard/README.md)) |
 | End-to-end integration | ✅ Done | One flight through every module, each using only the previous module's output: CAN bus → encrypted link → storage → twin → detection → diagnosis → remaining life → advice. Running it end to end showed a slow radiator failure hidden from M5 by the thermostat for over 2 h; the twin's health factor now raises the alarm 99 min earlier ([results](integration/results/pipeline.md)) |
 
 Every module folder has its own README with details, results and limitations. Earlier summary: [Phase 2 progress report](docs/progress_report_phase2.md).

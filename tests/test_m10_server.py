@@ -103,3 +103,34 @@ def test_display_files_are_served():
     finally:
         dash.stop.set()
         httpd.shutdown()
+
+
+def test_acknowledge_and_mission_view():
+    tl = _timeline()
+    clock = srv.FlightClock(speed=1, start_s=400)
+    dash = srv.Dashboard(tl, clock, push_s=0.1)
+    httpd = srv.serve(dash, 0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+
+    def post(path, body):
+        req = urllib.request.Request(base + path, data=json.dumps(body).encode(), method="POST")
+        return json.load(urllib.request.urlopen(req))
+
+    try:
+        st = json.load(urllib.request.urlopen(base + "/api/state"))
+        assert len(st["unacked"]) == 3
+        assert post("/api/ack", {"time_s": 361.0, "kind": "advice"})["acked"]
+        st = json.load(urllib.request.urlopen(base + "/api/state"))
+        assert {u["kind"] for u in st["unacked"]} == {"alarm", "diagnosis"}
+        try:
+            post("/api/ack", {"time_s": 361.0, "kind": "advice"})      # already acknowledged
+            assert False
+        except urllib.error.HTTPError as e:
+            assert e.code == 404
+        m = json.load(urllib.request.urlopen(base + "/api/mission"))
+        assert m["segments"][0]["phase"] == "cruise" and len(m["events"]) == 3
+        assert any(r["acked_at"] for r in json.load(urllib.request.urlopen(base + "/api/log")))
+    finally:
+        dash.stop.set()
+        httpd.shutdown()

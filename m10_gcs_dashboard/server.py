@@ -13,7 +13,9 @@ Endpoints
   GET  /api/events          alarms, fault diagnosis and advice so far
   GET  /stream              Server-Sent Events: one 'state' message per second,
                             plus an 'event' message the moment an alert happens
+  GET  /api/mission         flight phases as flown and where each event happened
   POST /api/control         {"speed": 60} or {"pause": true} for replays
+  POST /api/ack             {"time_s": ..., "kind": "alarm"}: operator acknowledges an alert
   GET  /api/ping            server is up
 
 Where the data comes from: the end-to-end pipeline (integration/pipeline.py)
@@ -108,6 +110,17 @@ class Timeline:
             "events": len(past),
         }
 
+    def mission(self):
+        """Flight plan as flown: phase segments, and where each event happened."""
+        ph = self.sensors["phase"].astype(str).to_numpy()
+        t = self._t
+        cut = np.flatnonzero(ph[1:] != ph[:-1]) + 1
+        starts, ends = np.r_[0, cut], np.r_[cut, len(ph)] - 1
+        segs = [{"phase": ph[a], "start_s": float(t[a]), "end_s": float(t[b]),
+                 "alt_m": _num(self.sensors["altitude_m"].iloc[a:b + 1].max())} for a, b in zip(starts, ends)]
+        return {"duration_s": self.duration_s, "segments": segs,
+                "events": [{"time_s": e["time_s"], "kind": e["kind"], "level": e["level"]} for e in self.events]}
+
     def history(self, signals, t, minutes):
         lo = max(0.0, t - minutes * 60)
         d = self.sensors[(self.sensors["time_s"] >= lo) & (self.sensors["time_s"] <= t)]
@@ -161,8 +174,22 @@ class AlertLog:
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.lock = threading.Lock()
         self.db.execute("CREATE TABLE IF NOT EXISTS alerts (shown_at REAL, flight TEXT, time_s REAL, kind TEXT, "
-                        "level TEXT, text TEXT, data TEXT)")
+                        "level TEXT, text TEXT, data TEXT, acked_at REAL)")
         self.logged = set()
+
+    def ack(self, flight, time_s, kind):
+        """Operator acknowledged an alert. Returns True if it was found and not yet acknowledged."""
+        with self.lock:
+            cur = self.db.execute("UPDATE alerts SET acked_at=? WHERE flight=? AND time_s=? AND kind=? "
+                                  "AND acked_at IS NULL", (time.time(), flight, float(time_s), kind))
+            self.db.commit()
+            return cur.rowcount > 0
+
+    def unacked(self, flight):
+        with self.lock:
+            return [{"time_s": r[0], "kind": r[1]} for r in self.db.execute(
+                "SELECT time_s, kind FROM alerts WHERE flight=? AND acked_at IS NULL AND level != 'info'",
+                (flight,))]
 
     def log(self, flight, ev):
         key = (flight, ev["time_s"], ev["kind"])
@@ -170,15 +197,16 @@ class AlertLog:
             if key in self.logged:
                 return False
             self.logged.add(key)
-            self.db.execute("INSERT INTO alerts VALUES (?,?,?,?,?,?,?)",
+            self.db.execute("INSERT INTO alerts VALUES (?,?,?,?,?,?,?,?)",
                             (time.time(), flight, ev["time_s"], ev["kind"], ev.get("level", "info"), ev["text"],
-                             json.dumps(ev.get("data"))))
+                             json.dumps(ev.get("data")), None))
             self.db.commit()
             return True
 
     def rows(self):
         with self.lock:
-            return self.db.execute("SELECT flight, time_s, kind, level, text FROM alerts ORDER BY time_s").fetchall()
+            return self.db.execute("SELECT flight, time_s, kind, level, text, acked_at FROM alerts "
+                                   "ORDER BY time_s").fetchall()
 
 
 class Dashboard:
@@ -200,7 +228,7 @@ class Dashboard:
 
     def state(self):
         st = self.tl.state(self.now())
-        st.update(speed=self.clock.speed, paused=self.clock.paused)
+        st.update(speed=self.clock.speed, paused=self.clock.paused, unacked=self.log.unacked(self.tl.name))
         return st
 
 
@@ -235,14 +263,25 @@ def make_handler(dash):
                 minutes = float(q.get("minutes", ["30"])[0])
                 return self._send(200, dash.tl.history(sig, dash.now(), minutes))
             if u.path == "/api/log":
-                return self._send(200, [dict(zip(("flight", "time_s", "kind", "level", "text"), r))
+                return self._send(200, [dict(zip(("flight", "time_s", "kind", "level", "text", "acked_at"), r))
                                         for r in dash.log.rows()])
+            if u.path == "/api/mission":
+                return self._send(200, dash.tl.mission())
             if u.path == "/stream":
                 return self._stream()
             return self._static(u.path)
 
         def do_POST(self):
-            if urlparse(self.path).path != "/api/control":
+            path = urlparse(self.path).path
+            if path == "/api/ack":
+                try:
+                    n = int(self.headers.get("Content-Length", 0))
+                    body = json.loads(self.rfile.read(n) or b"{}")
+                    ok = dash.log.ack(dash.tl.name, body["time_s"], body["kind"])
+                except (ValueError, TypeError, KeyError) as e:
+                    return self._send(400, {"error": str(e)})
+                return self._send(200 if ok else 404, {"acked": ok})
+            if path != "/api/control":
                 return self._send(404, {"error": "not found"})
             try:
                 n = int(self.headers.get("Content-Length", 0))

@@ -6,8 +6,8 @@ Live display of engine parameters, health, faults, RUL and mission risk for the 
 |---|---|
 | **Input** | All module outputs |
 | **Output** | Dashboard, alerts, reports |
-| **Planned work** | Server with live updates (done), browser display with charts (done), alerts and mission view, live demo |
-| **Status** | 🟡 In progress – server and display done |
+| **Planned work** | Server with live updates (done), browser display with charts (done), alerts and mission view, live demo (done) |
+| **Status** | ✅ Done |
 
 See [docs/architecture.md](../docs/architecture.md) for how this module connects to the others.
 
@@ -64,3 +64,31 @@ python server.py        # then open http://localhost:8050
 ![Dashboard](results/dashboard.png)
 
 *Cooling-fault flight 4 h in: the twin's radiator factor (0.61) found the fault at T+2:12, long before the Health Index alarm at T+3:51.*
+
+---
+
+## Alerts, Mission View and Live Demo
+
+- **Alerts:** every warning or critical event raises a banner at the top (red and pulsing for critical advice such as "return to base"), marks the event in the list and changes the browser tab title, until the operator presses **Acknowledge**. An optional tone (switched on by the operator, as browsers require) plays for each new alert. Acknowledgements are stored with the alert in the SQLite log (`POST /api/ack`, `GET /api/log`).
+- **Mission view:** the flight's phases as a timeline, the current position, and a marker where each alert happened (`GET /api/mission`).
+- **Live demo:** `demo.py` flies one flight through every module, starts the dashboard and opens it in the browser.
+
+```bash
+python demo.py                            # radiator failing, replayed at 120x
+python demo.py --fault oil_leak --speed 300
+python demo.py --check --fault oil_leak   # no browser: prints what the operator saw
+```
+
+`--check` output for the oil leak:
+
+```
+T+   0.0 min  [info    ] Flight started, twin running
+T+ 100.4 min  [warning ] Health Index below 50 (main deviation: oil_press_bar)
+T+ 102.9 min  [warning ] Fault: oil_leak (91% confidence, by M5/M6)
+T+ 102.9 min  [critical] Advice: RETURN, LOW POWER – safe-landing chance 80.8% if continuing vs 98.4% with 'return, low power'
+T+ 124.0 min  [warning ] Twin health factor off nominal: h_oil_pump = 0.89
+```
+
+![Alert](results/alert.png)
+
+Limitation: the replayed flight keeps to its original plan after the advice (the simulated aircraft does not turn back), because the flight was recorded before the advice was given.

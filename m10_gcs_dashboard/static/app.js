@@ -58,6 +58,8 @@ function lineChart(canvas, xs, ys, opts = {}) {
 let last = null;
 function render(s) {
   last = s;
+  updateBanner(s);
+  drawMission(s.time_s);
   $("flight").textContent = s.flight;
   $("phase").textContent = s.phase || "–";
   $("alt").textContent = s.altitude_m === null ? "–" : Math.round(s.altitude_m);
@@ -108,8 +110,65 @@ function render(s) {
       `<td>${o.loiter_h.toFixed(1)}</td><td>${Math.round(o.max_cht)} °C</td></tr>`).join("") : "";
 }
 
+// ---------------------------------------------------------------- alerts: banner, acknowledge, sound
+const seen = [];                     // events received, newest last
+let soundOn = false, audio = null, mission = null;
+function beep(level) {
+  if (!soundOn) return;
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.value = level === "critical" ? 880 : 660; g.gain.value = 0.08;
+  o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + (level === "critical" ? 0.6 : 0.25));
+}
+function updateBanner(s) {
+  const open = (s.unacked || []).map(u => seen.find(e => e.time_s === u.time_s && e.kind === u.kind)).filter(Boolean);
+  const b = $("banner");
+  document.querySelectorAll("#events li").forEach(li =>
+    li.classList.toggle("unacked", open.some(e => e.time_s === +li.dataset.t && e.kind === li.dataset.k)));
+  if (!open.length) { b.className = "banner hidden"; document.title = "Engine Digital Twin – Ground Station"; return; }
+  const top = open.find(e => e.level === "critical") || open[open.length - 1];
+  b.className = "banner " + top.level;
+  $("banner-text").textContent = `${open.length} unacknowledged alert${open.length > 1 ? "s" : ""} · ${top.text}`;
+  document.title = `(${open.length}) ALERT – Engine Digital Twin`;
+}
+$("ack").onclick = async () => {
+  for (const u of (last && last.unacked) || [])
+    await fetch("/api/ack", { method: "POST", body: JSON.stringify(u) });
+};
+$("sound").onclick = () => { soundOn = !soundOn; $("sound").textContent = soundOn ? "Sound off" : "Sound on"; beep("warning"); };
+
+// ---------------------------------------------------------------- mission view
+const PHASE_COL = { warmup: "#4b5563", taxi: "#4b5563", takeoff: "#a371f7", climb: "#d2a8ff", cruise: "#1f6feb",
+                    loiter: "#388bfd", descent: "#79c0ff", approach: "#a5d6ff", landing: "#6e7681" };
+function drawMission(t) {
+  if (!mission) return;
+  const cv = $("mission"), dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = 64;
+  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const c = cv.getContext("2d"), D = mission.duration_s, X = s => 8 + s / D * (w - 16);
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  c.font = "11px system-ui";
+  mission.segments.forEach(sg => {
+    c.fillStyle = PHASE_COL[sg.phase] || "#30363d";
+    c.globalAlpha = sg.start_s <= t ? 1 : 0.35;
+    c.fillRect(X(sg.start_s), 22, Math.max(1, X(sg.end_s) - X(sg.start_s)), 16);
+    c.globalAlpha = 1;
+    if (X(sg.end_s) - X(sg.start_s) > 50) { c.fillStyle = "#e6edf3"; c.fillText(sg.phase, X(sg.start_s) + 4, 34); }
+  });
+  mission.events.filter(e => e.kind !== "info" && e.time_s <= t).forEach(e => {
+    c.fillStyle = e.level === "critical" ? "#f85149" : "#d29922";
+    c.beginPath(); c.moveTo(X(e.time_s), 40); c.lineTo(X(e.time_s) - 5, 50); c.lineTo(X(e.time_s) + 5, 50); c.fill();
+  });
+  c.strokeStyle = "#ffffff"; c.lineWidth = 2; c.beginPath(); c.moveTo(X(t), 14); c.lineTo(X(t), 42); c.stroke();
+  c.fillStyle = "#8b9bab"; c.fillText("T+0", 8, 62); c.fillText(`T+${fmtTime(D).slice(0, -3)}`, w - 50, 62);
+  c.fillText(`now T+${fmtTime(t).slice(0, -3)}`, Math.min(Math.max(X(t) - 30, 8), w - 90), 11);
+}
+fetch("/api/mission").then(r => r.json()).then(m => { mission = m; if (last) drawMission(last.time_s); });
+
 function addEvent(e) {
+  seen.push(e);
+  if (e.level !== "info") beep(e.level);
   const li = document.createElement("li");
+  li.dataset.t = e.time_s; li.dataset.k = e.kind;
   li.innerHTML = `<span class="t">T+${fmtTime(e.time_s)}</span><span class="${e.level}"></span>`;
   li.lastChild.textContent = e.text;
   $("events").prepend(li);
@@ -129,7 +188,7 @@ async function refreshCharts() {
 // ---------------------------------------------------------------- live connection
 function connect() {
   const es = new EventSource("/stream");
-  es.onopen = () => { $("conn").textContent = "live"; $("conn").className = "conn on"; $("events").innerHTML = ""; };
+  es.onopen = () => { $("conn").textContent = "live"; $("conn").className = "conn on"; $("events").innerHTML = ""; seen.length = 0; };
   es.onerror = () => { $("conn").textContent = "reconnecting"; $("conn").className = "conn off"; };
   es.addEventListener("state", m => render(JSON.parse(m.data)));
   es.addEventListener("event", m => addEvent(JSON.parse(m.data)));
