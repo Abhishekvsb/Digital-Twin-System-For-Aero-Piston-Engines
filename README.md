@@ -57,18 +57,6 @@ Every module folder has its own README with details, results and limitations. Ea
 
 **Final report:** [results against every requirement](docs/final_report.md)
 
----|---|
-| 29 Dec | M10 ground station dashboard: live data server and browser view with charts |
-| 30 Dec | M10 alerts, mission view and live demo · 24-hour simulated mission test (latency, data rate, continuous running) |
-| 31 Dec | Final report: results against every requirement · user guide · v1.0 |
-
----|---|
-| 15–18 Dec | M1 CAN data acquisition · M6 fault classifier · M5 phase-aware alarm limits · M9 telemetry packets and encryption · M3 physics engine model · unit tests + CI |
-| 19–21 Dec | M3 engine dynamics and thermal model · physics-based data generator (mixed faults) · data storage and replay |
-| 22–24 Dec | M4 Digital Twin core (Kalman filter, online health estimation) · re-test M5/M6 on harder data · detonation fault (F7) |
-| 25–28 Dec | M7 Remaining Useful Life prediction · M8 mission success probability and decision support · end-to-end integration |
-| 29–31 Dec | M10 live dashboard · 24-hour simulated mission test · final report and v1.0 |
-
 ---
 
 ## 🛩️ Mission overview
