@@ -29,7 +29,7 @@
 
 ## 📊 Project Status
 
-**Last updated:** 30 Dec 2026 · **Current phase:** Phase 6 – Dashboard and 24 h test done; final report next
+**Last updated:** 31 Dec 2026 · **Current phase:** Phase 7 – Final report done; v1.0 next
 
 | Module | Status | What exists now |
 |---|---|---|
@@ -52,6 +52,12 @@ Every module folder has its own README with details, results and limitations. Ea
 
 | When | Work |
 |---|---|
+| 31 Dec | Final README, user guide and v1.0 release |
+| After v1.0 | Validate on real engine data · sensor checks before cleaning (sensor faults 2/10) · long-flight tuning of the health-factor alarm · test on edge hardware |
+
+**Final report:** [results against every requirement](docs/final_report.md)
+
+---|---|
 | 29 Dec | M10 ground station dashboard: live data server and browser view with charts |
 | 30 Dec | M10 alerts, mission view and live demo · 24-hour simulated mission test (latency, data rate, continuous running) |
 | 31 Dec | Final report: results against every requirement · user guide · v1.0 |
