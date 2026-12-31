@@ -21,7 +21,7 @@
 ![Data](https://img.shields.io/badge/Data-Synthetic_%2B_published_specs-orange)
 ![Target](https://img.shields.io/badge/v1.0-31_Dec_2026-8b5cf6)
 
-[Status](#-project-status) · [Highlights](#-results-so-far) · [Architecture](#-system-architecture) · [Modules](#-ten-modules) · [Quick start](#-quick-start) · [Roadmap](#-roadmap)
+[Status](#-project-status) · [Highlights](#-results) · [Architecture](#-system-architecture) · [Modules](#-ten-modules) · [Quick start](#-quick-start) · [Roadmap](#-roadmap)
 
 </div>
 
@@ -79,7 +79,7 @@ This project builds a **real-time Digital Twin** of the engine: a virtual replic
 
 ---
 
-## 🏆 Results so far
+## 🏆 Results
 
 All results below come from **synthetic data** (simulated flights, calibrated to published Rotax 914 figures). Nothing has been validated on a real engine yet; each module README lists its assumptions and limitations.
 
@@ -190,7 +190,7 @@ Digital-Twin-System-For-Aero-Piston-Engines/
 ├── m07_prognostics_rul/      # run-to-failure data, remaining useful life, evaluation
 ├── m08_mission_reliability/  # mission success probability, decision support, scenario study
 ├── m09_telemetry/            # binary packets, compression, encryption, link simulator
-├── m10_gcs_dashboard/        # ground station dashboard (planned)
+├── m10_gcs_dashboard/        # dashboard server, operator display, alerts, live demo
 ├── integration/              # end-to-end pipeline through all modules
 ├── tests/                    # unit tests, run on every push by GitHub Actions
 ├── requirements.txt
@@ -205,16 +205,16 @@ Digital-Twin-System-For-Aero-Piston-Engines/
 |---|---|---|---|
 | Phase 1 | Requirements, literature survey, data collection plan | — | ✅ Done |
 | Phase 2 | Data acquisition and pipeline setup | M1, M2, M9 | ✅ Done (refined as later modules need) |
-| Phase 3 | Physics-based engine model and Digital Twin core | M3, M4 | 🟡 In progress |
-| Phase 4 | AI models for anomaly detection, fault diagnosis and RUL | M5, M6, M7 | 🟡 In progress |
-| Phase 5 | Mission reliability and decision support | M8 | ⚪ Planned |
-| Phase 6 | Dashboard, integration and software-in-the-loop validation | M10, Testing | ⚪ Planned |
+| Phase 3 | Physics-based engine model and Digital Twin core | M3, M4 | ✅ Done |
+| Phase 4 | AI models for anomaly detection, fault diagnosis and RUL | M5, M6, M7 | ✅ Done |
+| Phase 5 | Mission reliability and decision support | M8 | ✅ Done |
+| Phase 6 | Dashboard, integration and software-in-the-loop validation | M10, Testing | ✅ Done |
 
 ---
 
 ## 🧪 Tech stack
 
-| Layer | Used now | Planned / for real hardware |
+| Layer | Used in the project | For real hardware |
 |---|---|---|
 | Language | Python | C/C++ for embedded parts |
 | Modelling | NumPy, SciPy (mean-value engine model, thermal model) | MATLAB/Simulink, FMI/FMU |
@@ -228,7 +228,7 @@ Digital-Twin-System-For-Aero-Piston-Engines/
 
 ## ⚠️ Limitations
 
-- All data so far is **synthetic**. The physics model is calibrated to published Rotax 914 figures, not to measurements from a real engine.
+- All data is **synthetic**. The physics model is calibrated to published Rotax 914 figures, not to measurements from a real engine.
 - Fault effects come from the model's health factors; real faults may look different.
 - No hardware-in-the-loop or flight test has been done.
 - Each module README lists its own assumptions and known weak points.
