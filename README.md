@@ -19,9 +19,10 @@
 ![Modules](https://img.shields.io/badge/Modules-10-f97316)
 ![Engine](https://img.shields.io/badge/Engine-Rotax_914--class-0ea5e9)
 ![Data](https://img.shields.io/badge/Data-Synthetic_%2B_published_specs-orange)
-![Target](https://img.shields.io/badge/v1.0-31_Dec_2026-8b5cf6)
+![Release](https://img.shields.io/badge/v1.0-released_31_Dec_2026-8b5cf6)
+![Tests](https://img.shields.io/badge/unit_tests-101-16a34a)
 
-[Status](#-project-status) · [Highlights](#-results) · [Architecture](#-system-architecture) · [Modules](#-ten-modules) · [Quick start](#-quick-start) · [Roadmap](#-roadmap)
+[Status](#-project-status) · [Results](#-results) · [Final report](docs/final_report.md) · [User guide](docs/user_guide.md) · [Architecture](#-system-architecture) · [Modules](#-ten-modules) · [Quick start](#-quick-start) · [Roadmap](#-roadmap)
 
 </div>
 
@@ -29,7 +30,7 @@
 
 ## 📊 Project Status
 
-**Last updated:** 31 Dec 2026 · **Current phase:** Phase 7 – Final report done; v1.0 next
+**Last updated:** 31 Dec 2026 · **Current phase:** v1.0 – complete (all modules, 24 h test, final report)
 
 | Module | Status | What exists now |
 |---|---|---|
@@ -46,16 +47,22 @@
 | M10 GCS Dashboard | ✅ Done | Live operator display (Server-Sent Events, alerts on screen within 1 s): Health Index, advice with every option, fault and RUL band, parameters against Rotax 914 limits, health factors, trends, mission timeline, alert banner with acknowledge and sound, SQLite alert log. `demo.py` runs the whole system live ([module](m10_gcs_dashboard/README.md)) |
 | End-to-end integration | ✅ Done | Pipeline through every module, each using only the previous module's output ([results](integration/results/pipeline.md)), and a 24 h software-in-the-loop mission: alerts at the ground station in 0.5 s (99 % within 1.5 s), 1.1 kbps, no failure, memory flat; on-board cycle 36 ms median but 121 ms at the 99th percentile ([results](integration/results/sil_24h.md)) |
 
-Every module folder has its own README with details, results and limitations. Earlier summary: [Phase 2 progress report](docs/progress_report_phase2.md).
+Every module folder has its own README with details, results and limitations. Final summary: [final report](docs/final_report.md) · day by day: [CHANGELOG](CHANGELOG.md) · earlier: [Phase 2 progress report](docs/progress_report_phase2.md).
 
 ### 🧭 Next Steps
 
-| When | Work |
-|---|---|
-| 31 Dec | Final README, user guide and v1.0 release |
-| After v1.0 | Validate on real engine data · sensor checks before cleaning (sensor faults 2/10) · long-flight tuning of the health-factor alarm · test on edge hardware |
+**v1.0 is complete (31 Dec 2026).** Every module is built, connected end to end, tested for 24 hours and checked against every requirement in the [final report](docs/final_report.md). To try it, follow the [user guide](docs/user_guide.md) or run `python m10_gcs_dashboard/demo.py`.
 
-**Final report:** [results against every requirement](docs/final_report.md)
+What would come next, in order of value:
+
+| Next | Why |
+|---|---|
+| Validate on real engine data (test cell, then flights) | Every result so far is from simulation |
+| Sensor-consistency checks before data cleaning | Only 2 of 10 sensor faults are detected today |
+| Long-flight tuning of the twin's health-factor alarm | One false alarm in the 24 h test |
+| Run on an edge computer (e.g. Jetson / ARM) | NFR-10 untested; on-board 99th percentile 121 ms vs 100 ms |
+| Retrain diagnosis and remaining life on real faults and maintenance records | Both are trained on simulated faults and wear |
+| Real CAN interface, MAVLink and radio | M1 and M9 use simulated links |
 
 ---
 
@@ -81,13 +88,15 @@ This project builds a **real-time Digital Twin** of the engine: a virtual replic
 
 ## 🏆 Results
 
-All results below come from **synthetic data** (simulated flights, calibrated to published Rotax 914 figures). Nothing has been validated on a real engine yet; each module README lists its assumptions and limitations.
+All results below come from **synthetic data** (simulated flights, calibrated to published Rotax 914 figures). Nothing has been validated on a real engine; each module README lists its assumptions and limitations. The [final report](docs/final_report.md) checks every requirement.
 
 <div align="center">
 
 ![Faults](https://img.shields.io/badge/Faults_detected_by_twin-35%2F35-16a34a?style=for-the-badge)
 ![Model](https://img.shields.io/badge/Engine_model_error-%E2%89%A42%25-0ea5e9?style=for-the-badge)
-![Bandwidth](https://img.shields.io/badge/Telemetry-1.56_of_20_kbps-8b5cf6?style=for-the-badge)
+![Bandwidth](https://img.shields.io/badge/Telemetry-1.1_of_20_kbps-8b5cf6?style=for-the-badge)
+![Alerts](https://img.shields.io/badge/Alert_to_ground-0.5_s-f97316?style=for-the-badge)
+![24h](https://img.shields.io/badge/24_h_mission-no_failure-16a34a?style=for-the-badge)
 ![Encryption](https://img.shields.io/badge/Link-AES--256--GCM-334155?style=for-the-badge)
 
 </div>
@@ -99,7 +108,12 @@ All results below come from **synthetic data** (simulated flights, calibrated to
 | Kalman filter (M4) | Cylinder head temperature error 0.07 °C vs 0.80 °C for the raw sensor; lost sensors bridged, stuck sensor flagged |
 | Health monitoring (M5) | On the harder 200-flight dataset: 34 of 35 single-fault and 18 of 18 two-fault test flights detected, 0.09 % false alarms |
 | Fault diagnosis (M6) | 89 % of single faults named right on the harder dataset, and one of two simultaneous faults in 93 % (99.8 % on the easier first dataset) |
-| Telemetry (M9) | 1.56 kbps of the 20 kbps budget; no data lost through a 5-minute link dropout |
+| Remaining life (M7) | ML model with calibrated 10–90 % band: RMSE 149 h vs 297 h for trend extrapolation; about 400 h of reliable warning; only 28 % within ±10 % (NFR-05 not met) |
+| Mission advice (M8) | Over 1,000 simulated missions: 6.4 aircraft lost per 1,000 following the twin, 46.8 ignoring it, 24.1 aborting on any alarm; 81 % of mission time kept |
+| Telemetry (M9) | 1.1 kbps of the 20 kbps budget in the 24 h test; no data lost through a 5-minute link dropout; every tampered packet rejected |
+| Dashboard (M10) | Live operator display; alerts on screen in 0.5 s median (99 % within 1.5 s) from the on-board alert |
+| End to end | One flight through every module on its own outputs; a slow radiator failure found 99 min earlier by the twin's health factor than by the alarm system |
+| 24 h test | 24 h simulated mission without failure, memory flat, no M5 false alarm in 20 healthy hours; on-board cycle 36 ms median, 121 ms at the 99th percentile |
 | Storage (M2) | 24 h of 10 Hz data written in about 6 s; any 10-minute window read back in about 20 ms |
 
 ---
@@ -136,7 +150,7 @@ flowchart LR
 
 ## 🔧 Ten modules
 
-| # | Module | Purpose | Key Techniques / Tools |
+| # | Module | Purpose | Planned techniques (original plan) |
 |---|---|---|---|
 | M1 | **Sensor Data Acquisition & Edge Processing** | Collect engine parameters from sensors / ECU onboard the UAV | CAN bus, ARINC-825, MAVLink, edge filtering, Jetson / embedded Linux |
 | M2 | **Data Pipeline & Preprocessing** | Clean, synchronise, normalise and store time-series data; feature extraction | Kafka / MQTT, InfluxDB / TimescaleDB, FFT, wavelet features, Pandas |
@@ -148,6 +162,8 @@ flowchart LR
 | M8 | **Mission Reliability & Decision Support** | Estimate probability of completing the mission; recommend actions | Reliability Block Diagrams, Bayesian Networks, Monte Carlo simulation |
 | M9 | **Telemetry & Communication** | Secure, low-bandwidth link between UAV and ground | MAVLink, data compression, AES encryption, store-and-forward |
 | M10 | **GCS Dashboard & Alerting** | Live visualisation of engine state, health, faults, RUL and mission risk | React / Grafana, WebSockets, 3D engine view (Three.js / Unity) |
+
+**What was actually built** in each module (often simpler than the original plan, and why) is in the module's README and in the [final report](docs/final_report.md).
 
 **Engine parameters monitored:** EGT, CHT, coolant and oil temperature, oil pressure, rpm, manifold pressure, throttle, power, fuel flow, boost, vibration, altitude, outside air temperature, airspeed.
 
@@ -169,7 +185,11 @@ python m02_data_pipeline/generator_v2.py --plot   # simulate a flight with the p
 python m04_digital_twin_core/residuals.py         # digital twin vs the regression baseline
 python m04_digital_twin_core/ekf.py               # Kalman filter study
 python integration/pipeline.py                    # one flight through all modules (about 1.5 min the first time)
+python integration/sil_24h.py                     # 24-hour simulated mission test (about 3 min)
+python m10_gcs_dashboard/demo.py                  # live dashboard in the browser
 ```
+
+Full instructions, the dashboard explained, and how real data would go in: [docs/user_guide.md](docs/user_guide.md).
 
 Requires Python 3.10 or newer. Each script writes its results (Markdown + plots) into the module's `results/` folder.
 
@@ -179,20 +199,21 @@ Requires Python 3.10 or newer. Each script writes its results (Markdown + plots)
 
 ```text
 Digital-Twin-System-For-Aero-Piston-Engines/
-├── docs/                     # requirements, architecture, progress reports
+├── docs/                     # requirements, architecture, final report, user guide
 ├── data/                     # sample datasets (large data is regenerated, not committed)
 ├── m01_data_acquisition/     # CAN frames, simulated engine bus, on-board reader
 ├── m02_data_pipeline/        # data generators, preprocessing, features, storage + replay
 ├── m03_physics_model/        # mean-value engine model, dynamics, thermal, altitude
 ├── m04_digital_twin_core/    # residuals, Kalman filter, health-factor estimation
-├── m05_health_monitoring/    # anomaly detection, engine health index
-├── m06_fault_diagnosis/      # fault classifier
+├── m05_health_monitoring/    # anomaly detection, engine health index, phase-aware limits
+├── m06_fault_diagnosis/      # fault classifier, per-alarm explanation, detonation
 ├── m07_prognostics_rul/      # run-to-failure data, remaining useful life, evaluation
 ├── m08_mission_reliability/  # mission success probability, decision support, scenario study
 ├── m09_telemetry/            # binary packets, compression, encryption, link simulator
 ├── m10_gcs_dashboard/        # dashboard server, operator display, alerts, live demo
-├── integration/              # end-to-end pipeline through all modules
+├── integration/              # end-to-end pipeline, 24-hour software-in-the-loop test
 ├── tests/                    # unit tests, run on every push by GitHub Actions
+├── CHANGELOG.md              # day-by-day work and open issues
 ├── requirements.txt
 └── README.md
 ```
@@ -209,19 +230,21 @@ Digital-Twin-System-For-Aero-Piston-Engines/
 | Phase 4 | AI models for anomaly detection, fault diagnosis and RUL | M5, M6, M7 | ✅ Done |
 | Phase 5 | Mission reliability and decision support | M8 | ✅ Done |
 | Phase 6 | Dashboard, integration and software-in-the-loop validation | M10, Testing | ✅ Done |
+| Phase 7 | Final report, user guide, v1.0 | All | ✅ Done (31 Dec 2026) |
+| Next | Real engine data, edge hardware, real links | All | ⚪ Not started |
 
 ---
 
 ## 🧪 Tech stack
 
-| Layer | Used in the project | For real hardware |
+| Layer | Used in v1.0 | For real hardware / a fleet |
 |---|---|---|
 | Language | Python | C/C++ for embedded parts |
 | Modelling | NumPy, SciPy (mean-value engine model, thermal model) | MATLAB/Simulink, FMI/FMU |
 | AI / ML | scikit-learn | PyTorch / TensorFlow, XGBoost |
 | Storage | SQLite | InfluxDB / TimescaleDB for a fleet |
 | Communication | Simulated CAN bus, binary packets, AES-256-GCM | CAN, MAVLink |
-| Visualisation | Matplotlib | Web dashboard (M10) |
+| Visualisation | Matplotlib (reports); HTML/JS dashboard with Server-Sent Events (M10) | Grafana for a fleet |
 | Testing | pytest, GitHub Actions | Hardware-in-the-loop |
 
 ---
@@ -231,7 +254,9 @@ Digital-Twin-System-For-Aero-Piston-Engines/
 - All data is **synthetic**. The physics model is calibrated to published Rotax 914 figures, not to measurements from a real engine.
 - Fault effects come from the model's health factors; real faults may look different.
 - No hardware-in-the-loop or flight test has been done.
-- Each module README lists its own assumptions and known weak points.
+- Failure rates used for the mission advice (M8) are assumptions; no public Rotax 914 reliability data exists.
+- Known gaps: sensor faults 2/10, remaining life within ±10 % only 28 %, on-board 99th percentile 121 ms, one false alarm from the health-factor detector in 24 h, edge hardware untested.
+- Each module README lists its own assumptions; the [final report](docs/final_report.md) lists every requirement and open issue.
 
 ---
 
